@@ -1,0 +1,11 @@
+.git
+.git/**
+.github
+.github/**
+scripts
+scripts/**
+wrangler.jsonc
+.gitignore
+.assetsignore
+README.md
+requirements.txt
