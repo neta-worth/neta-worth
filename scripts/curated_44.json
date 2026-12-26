@@ -1,0 +1,2231 @@
+[
+  {
+    "id": "narendra-modi",
+    "name": "Narendra Modi",
+    "party": "BJP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Varanasi",
+    "state": "Uttar Pradesh",
+    "age": 73,
+    "education": "Post Graduate",
+    "firstElectedYear": 2002,
+    "firstRole": "MLA (Rajkot II, Gujarat)",
+    "firstMpYear": 2014,
+    "firstMlaYear": 2002,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2007,
+        "election": "Gujarat Assembly",
+        "role": "MLA",
+        "constituency": "Maninagar",
+        "assets": 4256426,
+        "liabilities": 0
+      },
+      {
+        "year": 2012,
+        "election": "Gujarat Assembly",
+        "role": "MLA",
+        "constituency": "Maninagar",
+        "assets": 13342842,
+        "liabilities": 0
+      },
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Varanasi",
+        "assets": 16591582,
+        "liabilities": 0
+      },
+      {
+        "year": 2016,
+        "election": "Union Council Disclosure",
+        "role": "MP / PM",
+        "constituency": "Varanasi",
+        "assets": 17336996,
+        "liabilities": 0
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Varanasi",
+        "assets": 25136119,
+        "liabilities": 0
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Varanasi",
+        "assets": 30206889,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "rahul-gandhi",
+    "name": "Rahul Gandhi",
+    "party": "INC",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Rae Bareli",
+    "state": "Uttar Pradesh",
+    "age": 53,
+    "education": "Post Graduate",
+    "firstElectedYear": 2004,
+    "firstRole": "MP (Amethi, Lok Sabha)",
+    "firstMpYear": 2004,
+    "firstMlaYear": null,
+    "criminalCases": 18,
+    "filings": [
+      {
+        "year": 2004,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Amethi",
+        "assets": 5538123,
+        "liabilities": 0
+      },
+      {
+        "year": 2009,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Amethi",
+        "assets": 23274706,
+        "liabilities": 2335000
+      },
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Amethi",
+        "assets": 94006549,
+        "liabilities": 1800000
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Wayanad",
+        "assets": 158877063,
+        "liabilities": 7201904
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Rae Bareli",
+        "assets": 203961862,
+        "liabilities": 4979184
+      }
+    ]
+  },
+  {
+    "id": "amit-shah",
+    "name": "Amit Shah",
+    "party": "BJP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Gandhinagar",
+    "state": "Gujarat",
+    "age": 59,
+    "education": "12th Pass",
+    "firstElectedYear": 1997,
+    "firstRole": "MLA (Sarkhej, Gujarat)",
+    "firstMpYear": 2017,
+    "firstMlaYear": 1997,
+    "criminalCases": 3,
+    "filings": [
+      {
+        "year": 2007,
+        "election": "Gujarat Assembly",
+        "role": "MLA",
+        "constituency": "Sarkhej",
+        "assets": 55723561,
+        "liabilities": 1966867
+      },
+      {
+        "year": 2012,
+        "election": "Gujarat Assembly",
+        "role": "MLA",
+        "constituency": "Naranpura",
+        "assets": 117768785,
+        "liabilities": 26025457
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Gandhinagar",
+        "assets": 403275307,
+        "liabilities": 4769587
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Gandhinagar",
+        "assets": 656712498,
+        "liabilities": 4209587
+      }
+    ]
+  },
+  {
+    "id": "dk-shivakumar",
+    "name": "D. K. Shivakumar",
+    "party": "INC",
+    "house": "MLA",
+    "houseLabel": "Karnataka Assembly",
+    "constituency": "Kanakapura",
+    "state": "Karnataka",
+    "age": 60,
+    "education": "Post Graduate",
+    "firstElectedYear": 1989,
+    "firstRole": "MLA (Sathanur, Karnataka)",
+    "firstMpYear": null,
+    "firstMlaYear": 1989,
+    "criminalCases": 19,
+    "filings": [
+      {
+        "year": 2008,
+        "election": "Karnataka Assembly",
+        "role": "MLA",
+        "constituency": "Kanakapura",
+        "assets": 755987229,
+        "liabilities": 643704956
+      },
+      {
+        "year": 2013,
+        "election": "Karnataka Assembly",
+        "role": "MLA",
+        "constituency": "Kanakapura",
+        "assets": 2515096329,
+        "liabilities": 1052313167
+      },
+      {
+        "year": 2018,
+        "election": "Karnataka Assembly",
+        "role": "MLA",
+        "constituency": "Kanakapura",
+        "assets": 8400167045,
+        "liabilities": 2282702677
+      },
+      {
+        "year": 2023,
+        "election": "Karnataka Assembly",
+        "role": "MLA",
+        "constituency": "Kanakapura",
+        "assets": 14138002404,
+        "liabilities": 2650692812
+      }
+    ]
+  },
+  {
+    "id": "ys-jagan-mohan-reddy",
+    "name": "Y. S. Jagan Mohan Reddy",
+    "party": "YSRCP",
+    "house": "MLA",
+    "houseLabel": "Andhra Pradesh Assembly",
+    "constituency": "Pulivendla",
+    "state": "Andhra Pradesh",
+    "age": 51,
+    "education": "Graduate",
+    "firstElectedYear": 2009,
+    "firstRole": "MP (Kadapa, Lok Sabha)",
+    "firstMpYear": 2009,
+    "firstMlaYear": 2014,
+    "criminalCases": 29,
+    "filings": [
+      {
+        "year": 2009,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Kadapa",
+        "assets": 728151658,
+        "liabilities": 66396966
+      },
+      {
+        "year": 2011,
+        "election": "Lok Sabha Bye-Election",
+        "role": "MP",
+        "constituency": "Kadapa",
+        "assets": 4457047264,
+        "liabilities": 101213385
+      },
+      {
+        "year": 2014,
+        "election": "Andhra Pradesh Assembly",
+        "role": "MLA",
+        "constituency": "Pulivendla",
+        "assets": 4166831581,
+        "liabilities": 27286527
+      },
+      {
+        "year": 2019,
+        "election": "Andhra Pradesh Assembly",
+        "role": "MLA",
+        "constituency": "Pulivendla",
+        "assets": 5103816566,
+        "liabilities": 11921202
+      },
+      {
+        "year": 2024,
+        "election": "Andhra Pradesh Assembly",
+        "role": "MLA",
+        "constituency": "Pulivendla",
+        "assets": 7576503781,
+        "liabilities": 266293956
+      }
+    ]
+  },
+  {
+    "id": "mamata-banerjee",
+    "name": "Mamata Banerjee",
+    "party": "AITC",
+    "house": "MLA",
+    "houseLabel": "West Bengal Assembly",
+    "constituency": "Bhabanipur",
+    "state": "West Bengal",
+    "age": 66,
+    "education": "Post Graduate",
+    "firstElectedYear": 1984,
+    "firstRole": "MP (Jadavpur, Lok Sabha)",
+    "firstMpYear": 1984,
+    "firstMlaYear": 2011,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2004,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Calcutta South",
+        "assets": 375489,
+        "liabilities": 0
+      },
+      {
+        "year": 2009,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Kolkata Dakshin",
+        "assets": 473194,
+        "liabilities": 0
+      },
+      {
+        "year": 2011,
+        "election": "WB Assembly Bye-Election",
+        "role": "MLA",
+        "constituency": "Bhabanipur",
+        "assets": 1584190,
+        "liabilities": 0
+      },
+      {
+        "year": 2016,
+        "election": "West Bengal Assembly",
+        "role": "MLA",
+        "constituency": "Bhabanipore",
+        "assets": 3045013,
+        "liabilities": 0
+      },
+      {
+        "year": 2021,
+        "election": "WB Assembly Bye-Election",
+        "role": "MLA",
+        "constituency": "Bhabanipur",
+        "assets": 1538029,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "supriya-sule",
+    "name": "Supriya Sule",
+    "party": "NCP-SP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Baramati",
+    "state": "Maharashtra",
+    "age": 54,
+    "education": "Graduate",
+    "firstElectedYear": 2006,
+    "firstRole": "MP (Rajya Sabha, Maharashtra)",
+    "firstMpYear": 2006,
+    "firstMlaYear": null,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2009,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Baramati",
+        "assets": 515363663,
+        "liabilities": 0
+      },
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Baramati",
+        "assets": 1139090851,
+        "liabilities": 0
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Baramati",
+        "assets": 1408888704,
+        "liabilities": 5500000
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Baramati",
+        "assets": 1665186348,
+        "liabilities": 5500000
+      }
+    ]
+  },
+  {
+    "id": "ajit-pawar",
+    "name": "Ajit Pawar",
+    "party": "NCP",
+    "house": "MLA",
+    "houseLabel": "Maharashtra Assembly",
+    "constituency": "Baramati",
+    "state": "Maharashtra",
+    "age": 65,
+    "education": "12th Pass",
+    "firstElectedYear": 1991,
+    "firstRole": "MP / MLA (Baramati)",
+    "firstMpYear": 1991,
+    "firstMlaYear": 1991,
+    "criminalCases": 40,
+    "filings": [
+      {
+        "year": 2004,
+        "election": "Maharashtra Assembly",
+        "role": "MLA",
+        "constituency": "Baramati",
+        "assets": 39938377,
+        "liabilities": 0
+      },
+      {
+        "year": 2009,
+        "election": "Maharashtra Assembly",
+        "role": "MLA",
+        "constituency": "Baramati",
+        "assets": 107838032,
+        "liabilities": 0
+      },
+      {
+        "year": 2019,
+        "election": "Maharashtra Assembly",
+        "role": "MLA",
+        "constituency": "Baramati",
+        "assets": 754851067,
+        "liabilities": 37370371
+      },
+      {
+        "year": 2024,
+        "election": "Maharashtra Assembly",
+        "role": "MLA",
+        "constituency": "Baramati",
+        "assets": 1245530888,
+        "liabilities": 212178454
+      }
+    ]
+  },
+  {
+    "id": "kanimozhi",
+    "name": "Kanimozhi Karunanidhi",
+    "party": "DMK",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Thoothukkudi",
+    "state": "Tamil Nadu",
+    "age": 56,
+    "education": "Graduate",
+    "firstElectedYear": 2007,
+    "firstRole": "MP (Rajya Sabha, Tamil Nadu)",
+    "firstMpYear": 2007,
+    "firstMlaYear": null,
+    "criminalCases": 2,
+    "filings": [
+      {
+        "year": 2007,
+        "election": "Rajya Sabha",
+        "role": "MP (RS)",
+        "constituency": "Tamil Nadu",
+        "assets": 85602536,
+        "liabilities": 0
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Thoothukkudi",
+        "assets": 303373130,
+        "liabilities": 19290928
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Thoothukkudi",
+        "assets": 604056590,
+        "liabilities": 6060187
+      }
+    ]
+  },
+  {
+    "id": "shashi-tharoor",
+    "name": "Shashi Tharoor",
+    "party": "INC",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Thiruvananthapuram",
+    "state": "Kerala",
+    "age": 68,
+    "education": "Doctorate",
+    "firstElectedYear": 2009,
+    "firstRole": "MP (Thiruvananthapuram)",
+    "firstMpYear": 2009,
+    "firstMlaYear": null,
+    "criminalCases": 12,
+    "filings": [
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Thiruvananthapuram",
+        "assets": 230275186,
+        "liabilities": 0
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Thiruvananthapuram",
+        "assets": 350022585,
+        "liabilities": 0
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Thiruvananthapuram",
+        "assets": 560656126,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "akhilesh-yadav",
+    "name": "Akhilesh Yadav",
+    "party": "SP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Kannauj",
+    "state": "Uttar Pradesh",
+    "age": 50,
+    "education": "Graduate Professional",
+    "firstElectedYear": 2000,
+    "firstRole": "MP (Kannauj Bye-Election)",
+    "firstMpYear": 2000,
+    "firstMlaYear": 2022,
+    "criminalCases": 3,
+    "filings": [
+      {
+        "year": 2004,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Kannauj",
+        "assets": 23142705,
+        "liabilities": 0
+      },
+      {
+        "year": 2009,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Kannauj",
+        "assets": 48582202,
+        "liabilities": 7726354
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Azamgarh",
+        "assets": 377859166,
+        "liabilities": 2853000
+      },
+      {
+        "year": 2022,
+        "election": "UP Assembly",
+        "role": "MLA",
+        "constituency": "Karhal",
+        "assets": 401494817,
+        "liabilities": 4324243
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Kannauj",
+        "assets": 420262015,
+        "liabilities": 9985548
+      }
+    ]
+  },
+  {
+    "id": "nitin-gadkari",
+    "name": "Nitin Gadkari",
+    "party": "BJP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Nagpur",
+    "state": "Maharashtra",
+    "age": 67,
+    "education": "Doctorate",
+    "firstElectedYear": 1989,
+    "firstRole": "MLC (Nagpur Graduates)",
+    "firstMpYear": 2014,
+    "firstMlaYear": 1989,
+    "criminalCases": 10,
+    "filings": [
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Nagpur",
+        "assets": 153704475,
+        "liabilities": 19004037
+      },
+      {
+        "year": 2017,
+        "election": "Union Council Disclosure",
+        "role": "MP / Minister",
+        "constituency": "Nagpur",
+        "assets": 151500833,
+        "liabilities": 20647551
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Nagpur",
+        "assets": 187916075,
+        "liabilities": 40729055
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Nagpur",
+        "assets": 280317321,
+        "liabilities": 62230174
+      }
+    ]
+  },
+  {
+    "id": "asaduddin-owaisi",
+    "name": "Asaduddin Owaisi",
+    "party": "AIMIM",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Hyderabad",
+    "state": "Telangana",
+    "age": 54,
+    "education": "Graduate Professional",
+    "firstElectedYear": 1994,
+    "firstRole": "MLA (Charminar, AP)",
+    "firstMpYear": 2004,
+    "firstMlaYear": 1994,
+    "criminalCases": 5,
+    "filings": [
+      {
+        "year": 2004,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Hyderabad",
+        "assets": 3902342,
+        "liabilities": 0
+      },
+      {
+        "year": 2009,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Hyderabad",
+        "assets": 9302233,
+        "liabilities": 0
+      },
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Hyderabad",
+        "assets": 40611099,
+        "liabilities": 14000000
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Hyderabad",
+        "assets": 179044376,
+        "liabilities": 120500000
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Hyderabad",
+        "assets": 238766044,
+        "liabilities": 70500000
+      }
+    ]
+  },
+  {
+    "id": "jagdambika-pal",
+    "name": "Jagdambika Pal",
+    "party": "BJP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Domariyaganj",
+    "state": "Uttar Pradesh",
+    "age": 74,
+    "education": "Post Graduate",
+    "firstElectedYear": 1982,
+    "firstRole": "MLC (Uttar Pradesh)",
+    "firstMpYear": 2009,
+    "firstMlaYear": 1993,
+    "criminalCases": 1,
+    "filings": [
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Domariyaganj",
+        "assets": 17822082,
+        "liabilities": 4981555
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Domariyaganj",
+        "assets": 103366710,
+        "liabilities": 2838478
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Domariyaganj",
+        "assets": 193536623,
+        "liabilities": 7487022
+      }
+    ]
+  },
+  {
+    "id": "devendra-fadnavis",
+    "name": "Devendra Fadnavis",
+    "party": "BJP",
+    "house": "MLA",
+    "houseLabel": "Maharashtra Assembly",
+    "constituency": "Nagpur South West",
+    "state": "Maharashtra",
+    "age": 54,
+    "education": "Graduate Professional",
+    "firstElectedYear": 1999,
+    "firstRole": "MLA (Nagpur West)",
+    "firstMpYear": null,
+    "firstMlaYear": 1999,
+    "criminalCases": 4,
+    "filings": [
+      {
+        "year": 2004,
+        "election": "Maharashtra Assembly",
+        "role": "MLA",
+        "constituency": "Nagpur West",
+        "assets": 15236000,
+        "liabilities": 1048200
+      },
+      {
+        "year": 2009,
+        "election": "Maharashtra Assembly",
+        "role": "MLA",
+        "constituency": "Nagpur South West",
+        "assets": 19878402,
+        "liabilities": 0
+      },
+      {
+        "year": 2014,
+        "election": "Maharashtra Assembly",
+        "role": "MLA",
+        "constituency": "Nagpur South West",
+        "assets": 43485337,
+        "liabilities": 1019498
+      },
+      {
+        "year": 2019,
+        "election": "Maharashtra Assembly",
+        "role": "MLA",
+        "constituency": "Nagpur South West",
+        "assets": 87121376,
+        "liabilities": 6200000
+      },
+      {
+        "year": 2024,
+        "election": "Maharashtra Assembly",
+        "role": "MLA",
+        "constituency": "Nagpur South West",
+        "assets": 132747728,
+        "liabilities": 6200000
+      }
+    ]
+  },
+  {
+    "id": "tejashwi-yadav",
+    "name": "Tejashwi Prasad Yadav",
+    "party": "RJD",
+    "house": "MLA",
+    "houseLabel": "Bihar Assembly",
+    "constituency": "Raghopur",
+    "state": "Bihar",
+    "age": 36,
+    "education": "8th Pass",
+    "firstElectedYear": 2015,
+    "firstRole": "MLA (Raghopur, Bihar)",
+    "firstMpYear": null,
+    "firstMlaYear": 2015,
+    "criminalCases": 22,
+    "filings": [
+      {
+        "year": 2015,
+        "election": "Bihar Assembly",
+        "role": "MLA",
+        "constituency": "Raghopur",
+        "assets": 23246322,
+        "liabilities": 3400000
+      },
+      {
+        "year": 2020,
+        "election": "Bihar Assembly",
+        "role": "MLA",
+        "constituency": "Raghopur",
+        "assets": 58890061,
+        "liabilities": 17578
+      },
+      {
+        "year": 2025,
+        "election": "Bihar Assembly",
+        "role": "MLA",
+        "constituency": "Raghopur",
+        "assets": 90137812,
+        "liabilities": 19125566
+      }
+    ]
+  },
+  {
+    "id": "arvind-kejriwal",
+    "name": "Arvind Kejriwal",
+    "party": "AAP",
+    "house": "MLA",
+    "houseLabel": "Delhi Assembly",
+    "constituency": "New Delhi",
+    "state": "Delhi",
+    "age": 56,
+    "education": "Graduate Professional",
+    "firstElectedYear": 2013,
+    "firstRole": "MLA (New Delhi)",
+    "firstMpYear": null,
+    "firstMlaYear": 2013,
+    "criminalCases": 15,
+    "filings": [
+      {
+        "year": 2013,
+        "election": "Delhi Assembly",
+        "role": "MLA",
+        "constituency": "New Delhi",
+        "assets": 21048389,
+        "liabilities": 4123550
+      },
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "Candidate",
+        "constituency": "Varanasi",
+        "assets": 21366668,
+        "liabilities": 4100000
+      },
+      {
+        "year": 2015,
+        "election": "Delhi Assembly",
+        "role": "MLA",
+        "constituency": "New Delhi",
+        "assets": 20985366,
+        "liabilities": 4100000
+      },
+      {
+        "year": 2020,
+        "election": "Delhi Assembly",
+        "role": "MLA",
+        "constituency": "New Delhi",
+        "assets": 34442870,
+        "liabilities": 0
+      },
+      {
+        "year": 2025,
+        "election": "Delhi Assembly",
+        "role": "Candidate",
+        "constituency": "New Delhi",
+        "assets": 42436504,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "mahua-moitra",
+    "name": "Mahua Moitra",
+    "party": "AITC",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Krishnanagar",
+    "state": "West Bengal",
+    "age": 49,
+    "education": "Graduate",
+    "firstElectedYear": 2016,
+    "firstRole": "MLA (Karimpur, West Bengal)",
+    "firstMpYear": 2019,
+    "firstMlaYear": 2016,
+    "criminalCases": 1,
+    "filings": [
+      {
+        "year": 2016,
+        "election": "West Bengal Assembly",
+        "role": "MLA",
+        "constituency": "Karimpur",
+        "assets": 25059546,
+        "liabilities": 0
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Krishnanagar",
+        "assets": 26495250,
+        "liabilities": 671138
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Krishnanagar",
+        "assets": 35067166,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "pinarayi-vijayan",
+    "name": "Pinarayi Vijayan",
+    "party": "CPI(M)",
+    "house": "MLA",
+    "houseLabel": "Kerala Assembly",
+    "constituency": "Dharmadam",
+    "state": "Kerala",
+    "age": 77,
+    "education": "12th Pass",
+    "firstElectedYear": 1970,
+    "firstRole": "MLA (Kuthuparamba, Kerala)",
+    "firstMpYear": null,
+    "firstMlaYear": 1970,
+    "criminalCases": 2,
+    "filings": [
+      {
+        "year": 2016,
+        "election": "Kerala Assembly",
+        "role": "MLA",
+        "constituency": "Dharmadam",
+        "assets": 10716684,
+        "liabilities": 795000
+      },
+      {
+        "year": 2021,
+        "election": "Kerala Assembly",
+        "role": "MLA",
+        "constituency": "Dharmadam",
+        "assets": 11875766,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "kiren-rijiju",
+    "name": "Kiren Rijiju",
+    "party": "BJP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Arunachal West",
+    "state": "Arunachal Pradesh",
+    "age": 53,
+    "education": "Graduate Professional",
+    "firstElectedYear": 2004,
+    "firstRole": "MP (Arunachal West, Lok Sabha)",
+    "firstMpYear": 2004,
+    "firstMlaYear": null,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2009,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Arunachal West",
+        "assets": 8295139,
+        "liabilities": 9500
+      },
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Arunachal West",
+        "assets": 12539868,
+        "liabilities": 475000
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Arunachal West",
+        "assets": 15279000,
+        "liabilities": 0
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Arunachal West",
+        "assets": 49403234,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "gaurav-gogoi",
+    "name": "Gaurav Gogoi",
+    "party": "INC",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Jorhat",
+    "state": "Assam",
+    "age": 41,
+    "education": "Post Graduate",
+    "firstElectedYear": 2014,
+    "firstRole": "MP (Kaliabor, Lok Sabha)",
+    "firstMpYear": 2014,
+    "firstMlaYear": null,
+    "criminalCases": 1,
+    "filings": [
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Kaliabor",
+        "assets": 5473199,
+        "liabilities": 1042133
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Kaliabor",
+        "assets": 13727834,
+        "liabilities": 1250000
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Jorhat",
+        "assets": 49061120,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "bhupesh-baghel",
+    "name": "Bhupesh Baghel",
+    "party": "INC",
+    "house": "MLA",
+    "houseLabel": "Chhattisgarh Assembly",
+    "constituency": "Patan",
+    "state": "Chhattisgarh",
+    "age": 63,
+    "education": "Post Graduate",
+    "firstElectedYear": 1993,
+    "firstRole": "MLA (Patan, Madhya Pradesh)",
+    "firstMpYear": null,
+    "firstMlaYear": 1993,
+    "criminalCases": 3,
+    "filings": [
+      {
+        "year": 2004,
+        "election": "Lok Sabha",
+        "role": "Candidate",
+        "constituency": "Durg",
+        "assets": 7666901,
+        "liabilities": 306050
+      },
+      {
+        "year": 2008,
+        "election": "Chhattisgarh Assembly",
+        "role": "MLA",
+        "constituency": "Patan",
+        "assets": 9730319,
+        "liabilities": 3880361
+      },
+      {
+        "year": 2013,
+        "election": "Chhattisgarh Assembly",
+        "role": "MLA",
+        "constituency": "Patan",
+        "assets": 83410152,
+        "liabilities": 8282721
+      },
+      {
+        "year": 2018,
+        "election": "Chhattisgarh Assembly",
+        "role": "MLA",
+        "constituency": "Patan",
+        "assets": 230526171,
+        "liabilities": 5832703
+      },
+      {
+        "year": 2023,
+        "election": "Chhattisgarh Assembly",
+        "role": "MLA",
+        "constituency": "Patan",
+        "assets": 333892433,
+        "liabilities": 2882570
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "Candidate",
+        "constituency": "Rajnandgaon",
+        "assets": 343923378,
+        "liabilities": 2681360
+      }
+    ]
+  },
+  {
+    "id": "pramod-sawant",
+    "name": "Dr. Pramod Sawant",
+    "party": "BJP",
+    "house": "MLA",
+    "houseLabel": "Goa Assembly",
+    "constituency": "Sanquelim",
+    "state": "Goa",
+    "age": 48,
+    "education": "Post Graduate",
+    "firstElectedYear": 2012,
+    "firstRole": "MLA (Sanquelim, Goa)",
+    "firstMpYear": null,
+    "firstMlaYear": 2012,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2017,
+        "election": "Goa Assembly",
+        "role": "MLA",
+        "constituency": "Sanquelim",
+        "assets": 27898739,
+        "liabilities": 8881172
+      },
+      {
+        "year": 2022,
+        "election": "Goa Assembly",
+        "role": "MLA",
+        "constituency": "Sanquelim",
+        "assets": 93779584,
+        "liabilities": 15014007
+      }
+    ]
+  },
+  {
+    "id": "deepender-singh-hooda",
+    "name": "Deepender Singh Hooda",
+    "party": "INC",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Rohtak",
+    "state": "Haryana",
+    "age": 46,
+    "education": "Post Graduate",
+    "firstElectedYear": 2005,
+    "firstRole": "MP (Rohtak Bye-Election)",
+    "firstMpYear": 2005,
+    "firstMlaYear": null,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Rohtak",
+        "assets": 447255719,
+        "liabilities": 21846800
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Rohtak",
+        "assets": 692558771,
+        "liabilities": 2318344
+      }
+    ]
+  },
+  {
+    "id": "anurag-singh-thakur",
+    "name": "Anurag Singh Thakur",
+    "party": "BJP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Hamirpur",
+    "state": "Himachal Pradesh",
+    "age": 50,
+    "education": "Graduate",
+    "firstElectedYear": 2008,
+    "firstRole": "MP (Hamirpur Bye-Election)",
+    "firstMpYear": 2008,
+    "firstMlaYear": null,
+    "criminalCases": 1,
+    "filings": [
+      {
+        "year": 2009,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Hamirpur",
+        "assets": 24150103,
+        "liabilities": 2504550
+      },
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Hamirpur",
+        "assets": 46535803,
+        "liabilities": 2074555
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Hamirpur",
+        "assets": 56770463,
+        "liabilities": 1085145
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Hamirpur",
+        "assets": 122663406,
+        "liabilities": 14374994
+      }
+    ]
+  },
+  {
+    "id": "nishikant-dubey",
+    "name": "Nishikant Dubey",
+    "party": "BJP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Godda",
+    "state": "Jharkhand",
+    "age": 52,
+    "education": "Doctorate",
+    "firstElectedYear": 2009,
+    "firstRole": "MP (Godda, Lok Sabha)",
+    "firstMpYear": 2009,
+    "firstMlaYear": null,
+    "criminalCases": 8,
+    "filings": [
+      {
+        "year": 2009,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Godda",
+        "assets": 101037987,
+        "liabilities": 0
+      },
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Godda",
+        "assets": 155633719,
+        "liabilities": 0
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Godda",
+        "assets": 462757500,
+        "liabilities": 0
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Godda",
+        "assets": 746974208,
+        "liabilities": 82800000
+      }
+    ]
+  },
+  {
+    "id": "shivraj-singh-chouhan",
+    "name": "Shivraj Singh Chouhan",
+    "party": "BJP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Vidisha",
+    "state": "Madhya Pradesh",
+    "age": 65,
+    "education": "Post Graduate",
+    "firstElectedYear": 1990,
+    "firstRole": "MLA (Budhni, Madhya Pradesh)",
+    "firstMpYear": 1991,
+    "firstMlaYear": 1990,
+    "criminalCases": 1,
+    "filings": [
+      {
+        "year": 2004,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Vidisha",
+        "assets": 5814600,
+        "liabilities": 287640
+      },
+      {
+        "year": 2008,
+        "election": "MP Assembly",
+        "role": "MLA",
+        "constituency": "Budhni",
+        "assets": 12331600,
+        "liabilities": 1795000
+      },
+      {
+        "year": 2013,
+        "election": "MP Assembly",
+        "role": "MLA",
+        "constituency": "Budhni",
+        "assets": 62754114,
+        "liabilities": 7415000
+      },
+      {
+        "year": 2018,
+        "election": "MP Assembly",
+        "role": "MLA",
+        "constituency": "Budhni",
+        "assets": 76682140,
+        "liabilities": 11073000
+      },
+      {
+        "year": 2023,
+        "election": "MP Assembly",
+        "role": "MLA",
+        "constituency": "Budhni",
+        "assets": 86294926,
+        "liabilities": 6872251
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Vidisha",
+        "assets": 89852874,
+        "liabilities": 6411905
+      }
+    ]
+  },
+  {
+    "id": "okram-ibobi-singh",
+    "name": "Okram Ibobi Singh",
+    "party": "INC",
+    "house": "MLA",
+    "houseLabel": "Manipur Assembly",
+    "constituency": "Thoubal",
+    "state": "Manipur",
+    "age": 73,
+    "education": "Graduate",
+    "firstElectedYear": 1984,
+    "firstRole": "MLA (Khangabok, Manipur)",
+    "firstMpYear": null,
+    "firstMlaYear": 1984,
+    "criminalCases": 4,
+    "filings": [
+      {
+        "year": 2012,
+        "election": "Manipur Assembly",
+        "role": "MLA",
+        "constituency": "Thoubal",
+        "assets": 7184774,
+        "liabilities": 644480
+      },
+      {
+        "year": 2017,
+        "election": "Manipur Assembly",
+        "role": "MLA",
+        "constituency": "Thoubal",
+        "assets": 13596272,
+        "liabilities": 3175743
+      },
+      {
+        "year": 2022,
+        "election": "Manipur Assembly",
+        "role": "MLA",
+        "constituency": "Thoubal",
+        "assets": 29493111,
+        "liabilities": 6871236
+      }
+    ]
+  },
+  {
+    "id": "conrad-sangma",
+    "name": "Conrad Kongkal Sangma",
+    "party": "NPP",
+    "house": "MLA",
+    "houseLabel": "Meghalaya Assembly",
+    "constituency": "South Tura",
+    "state": "Meghalaya",
+    "age": 44,
+    "education": "Post Graduate",
+    "firstElectedYear": 2008,
+    "firstRole": "MLA (Selsella, Meghalaya)",
+    "firstMpYear": 2016,
+    "firstMlaYear": 2008,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2013,
+        "election": "Meghalaya Assembly",
+        "role": "MLA",
+        "constituency": "Selsella",
+        "assets": 21307256,
+        "liabilities": 4573243
+      },
+      {
+        "year": 2016,
+        "election": "Lok Sabha Bye-Election",
+        "role": "MP",
+        "constituency": "Tura",
+        "assets": 36278628,
+        "liabilities": 7290039
+      },
+      {
+        "year": 2018,
+        "election": "Meghalaya Bye-Election",
+        "role": "MLA",
+        "constituency": "South Tura",
+        "assets": 53381378,
+        "liabilities": 15806933
+      },
+      {
+        "year": 2023,
+        "election": "Meghalaya Assembly",
+        "role": "MLA",
+        "constituency": "South Tura",
+        "assets": 140683315,
+        "liabilities": 2413208
+      }
+    ]
+  },
+  {
+    "id": "k-vanlalvena",
+    "name": "K. Vanlalvena",
+    "party": "MNF",
+    "house": "MP",
+    "houseLabel": "Rajya Sabha / Mizoram",
+    "constituency": "Mizoram",
+    "state": "Mizoram",
+    "age": 54,
+    "education": "Post Graduate",
+    "firstElectedYear": 2020,
+    "firstRole": "MP (Rajya Sabha, Mizoram)",
+    "firstMpYear": 2020,
+    "firstMlaYear": null,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2023,
+        "election": "Mizoram Assembly",
+        "role": "Candidate",
+        "constituency": "Aizawl South-I",
+        "assets": 19271473,
+        "liabilities": 0
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "Candidate",
+        "constituency": "Mizoram",
+        "assets": 18624666,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "neiphiu-rio",
+    "name": "Neiphiu Rio",
+    "party": "NDPP",
+    "house": "MLA",
+    "houseLabel": "Nagaland Assembly",
+    "constituency": "Northern Angami-II",
+    "state": "Nagaland",
+    "age": 72,
+    "education": "Graduate",
+    "firstElectedYear": 1989,
+    "firstRole": "MLA (Northern Angami-II)",
+    "firstMpYear": 2014,
+    "firstMlaYear": 1989,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2008,
+        "election": "Nagaland Assembly",
+        "role": "MLA",
+        "constituency": "Northern Angami-II",
+        "assets": 62325000,
+        "liabilities": 0
+      },
+      {
+        "year": 2013,
+        "election": "Nagaland Assembly",
+        "role": "MLA",
+        "constituency": "Northern Angami-II",
+        "assets": 300707462,
+        "liabilities": 0
+      },
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Nagaland",
+        "assets": 315834264,
+        "liabilities": 0
+      },
+      {
+        "year": 2018,
+        "election": "Nagaland Assembly",
+        "role": "MLA",
+        "constituency": "Northern Angami-II",
+        "assets": 364165827,
+        "liabilities": 0
+      },
+      {
+        "year": 2023,
+        "election": "Nagaland Assembly",
+        "role": "MLA",
+        "constituency": "Northern Angami-II",
+        "assets": 469507855,
+        "liabilities": 869215
+      }
+    ]
+  },
+  {
+    "id": "naveen-patnaik",
+    "name": "Naveen Patnaik",
+    "party": "BJD",
+    "house": "MLA",
+    "houseLabel": "Odisha Assembly",
+    "constituency": "Hinjili",
+    "state": "Odisha",
+    "age": 77,
+    "education": "Graduate",
+    "firstElectedYear": 1997,
+    "firstRole": "MP (Aska Bye-Election)",
+    "firstMpYear": 1997,
+    "firstMlaYear": 2000,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2009,
+        "election": "Odisha Assembly",
+        "role": "MLA",
+        "constituency": "Hinjili",
+        "assets": 78997076,
+        "liabilities": 0
+      },
+      {
+        "year": 2014,
+        "election": "Odisha Assembly",
+        "role": "MLA",
+        "constituency": "Hinjili",
+        "assets": 120637433,
+        "liabilities": 0
+      },
+      {
+        "year": 2019,
+        "election": "Odisha Assembly",
+        "role": "MLA",
+        "constituency": "Hinjili",
+        "assets": 638741816,
+        "liabilities": 1500000
+      },
+      {
+        "year": 2024,
+        "election": "Odisha Assembly",
+        "role": "MLA",
+        "constituency": "Hinjili",
+        "assets": 710778364,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "sukhbir-singh-badal",
+    "name": "Sukhbir Singh Badal",
+    "party": "SAD",
+    "house": "MP",
+    "houseLabel": "Lok Sabha / Punjab",
+    "constituency": "Firozpur / Jalalabad",
+    "state": "Punjab",
+    "age": 59,
+    "education": "Post Graduate",
+    "firstElectedYear": 1996,
+    "firstRole": "MP (Faridkot, Lok Sabha)",
+    "firstMpYear": 1996,
+    "firstMlaYear": 2009,
+    "criminalCases": 7,
+    "filings": [
+      {
+        "year": 2004,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Faridkot",
+        "assets": 133811603,
+        "liabilities": 17359781
+      },
+      {
+        "year": 2009,
+        "election": "Punjab Bye-Election",
+        "role": "MLA",
+        "constituency": "Jalalabad",
+        "assets": 679867563,
+        "liabilities": 209936225
+      },
+      {
+        "year": 2012,
+        "election": "Punjab Assembly",
+        "role": "MLA",
+        "constituency": "Jalalabad",
+        "assets": 908601691,
+        "liabilities": 317783438
+      },
+      {
+        "year": 2017,
+        "election": "Punjab Assembly",
+        "role": "MLA",
+        "constituency": "Jalalabad",
+        "assets": 1020761522,
+        "liabilities": 398661119
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Firozpur",
+        "assets": 2179919870,
+        "liabilities": 954852600
+      },
+      {
+        "year": 2022,
+        "election": "Punjab Assembly",
+        "role": "Candidate",
+        "constituency": "Jalalabad",
+        "assets": 2026427815,
+        "liabilities": 669501768
+      }
+    ]
+  },
+  {
+    "id": "om-birla",
+    "name": "Om Birla",
+    "party": "BJP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Kota",
+    "state": "Rajasthan",
+    "age": 62,
+    "education": "Post Graduate",
+    "firstElectedYear": 2003,
+    "firstRole": "MLA (Kota South, Rajasthan)",
+    "firstMpYear": 2014,
+    "firstMlaYear": 2003,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2008,
+        "election": "Rajasthan Assembly",
+        "role": "MLA",
+        "constituency": "Kota South",
+        "assets": 11985906,
+        "liabilities": 500000
+      },
+      {
+        "year": 2013,
+        "election": "Rajasthan Assembly",
+        "role": "MLA",
+        "constituency": "Kota South",
+        "assets": 26998488,
+        "liabilities": 1075186
+      },
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Kota",
+        "assets": 25870497,
+        "liabilities": 997366
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Kota",
+        "assets": 48347737,
+        "liabilities": 0
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Kota",
+        "assets": 106206645,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "indra-hang-subba",
+    "name": "Indra Hang Subba",
+    "party": "SKM",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Sikkim",
+    "state": "Sikkim",
+    "age": 35,
+    "education": "Doctorate",
+    "firstElectedYear": 2019,
+    "firstRole": "MP (Sikkim, Lok Sabha)",
+    "firstMpYear": 2019,
+    "firstMlaYear": null,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Sikkim",
+        "assets": 478817,
+        "liabilities": 0
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Sikkim",
+        "assets": 14845772,
+        "liabilities": 5000000
+      }
+    ]
+  },
+  {
+    "id": "biplab-kumar-deb",
+    "name": "Biplab Kumar Deb",
+    "party": "BJP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Tripura West",
+    "state": "Tripura",
+    "age": 53,
+    "education": "Graduate",
+    "firstElectedYear": 2018,
+    "firstRole": "MLA (Banamalipur, Tripura)",
+    "firstMpYear": 2022,
+    "firstMlaYear": 2018,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2018,
+        "election": "Tripura Assembly",
+        "role": "MLA",
+        "constituency": "Banamalipur",
+        "assets": 21393539,
+        "liabilities": 2779408
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Tripura West",
+        "assets": 49923347,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "ajay-bhatt",
+    "name": "Ajay Bhatt",
+    "party": "BJP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Nainital-Udhamsingh Nagar",
+    "state": "Uttarakhand",
+    "age": 64,
+    "education": "Graduate Professional",
+    "firstElectedYear": 1996,
+    "firstRole": "MLA (Ranikhet, UP/UK)",
+    "firstMpYear": 2019,
+    "firstMlaYear": 1996,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2007,
+        "election": "Uttarakhand Assembly",
+        "role": "Candidate",
+        "constituency": "Ranikhet",
+        "assets": 125000,
+        "liabilities": 150000
+      },
+      {
+        "year": 2012,
+        "election": "Uttarakhand Assembly",
+        "role": "MLA",
+        "constituency": "Ranikhet",
+        "assets": 3137910,
+        "liabilities": 500000
+      },
+      {
+        "year": 2017,
+        "election": "Uttarakhand Assembly",
+        "role": "Candidate",
+        "constituency": "Ranikhet",
+        "assets": 13721213,
+        "liabilities": 0
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Nainital-Udhamsingh Nagar",
+        "assets": 19699529,
+        "liabilities": 0
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Nainital-Udhamsingh Nagar",
+        "assets": 48714988,
+        "liabilities": 1905347
+      }
+    ]
+  },
+  {
+    "id": "omar-abdullah",
+    "name": "Omar Abdullah",
+    "party": "JKNC",
+    "house": "MLA",
+    "houseLabel": "Jammu & Kashmir Assembly",
+    "constituency": "Ganderbal",
+    "state": "Jammu & Kashmir",
+    "age": 53,
+    "education": "Graduate",
+    "firstElectedYear": 1998,
+    "firstRole": "MP (Srinagar, Lok Sabha)",
+    "firstMpYear": 1998,
+    "firstMlaYear": 2008,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2004,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Srinagar",
+        "assets": 19684236,
+        "liabilities": 54998
+      },
+      {
+        "year": 2008,
+        "election": "J&K Assembly",
+        "role": "MLA",
+        "constituency": "Ganderbal",
+        "assets": 35133011,
+        "liabilities": 0
+      },
+      {
+        "year": 2014,
+        "election": "J&K Assembly",
+        "role": "MLA",
+        "constituency": "Beerwah",
+        "assets": 6569000,
+        "liabilities": 0
+      },
+      {
+        "year": 2024,
+        "election": "J&K Assembly",
+        "role": "MLA",
+        "constituency": "Ganderbal",
+        "assets": 5524430,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "ve-vaithilingam",
+    "name": "Ve. Vaithilingam",
+    "party": "INC",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Puducherry",
+    "state": "Puducherry",
+    "age": 73,
+    "education": "Graduate",
+    "firstElectedYear": 1985,
+    "firstRole": "MLA (Nettapakkam, Puducherry)",
+    "firstMpYear": 2019,
+    "firstMlaYear": 1985,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2006,
+        "election": "Puducherry Assembly",
+        "role": "MLA",
+        "constituency": "Nettapakkam",
+        "assets": 19203251,
+        "liabilities": 0
+      },
+      {
+        "year": 2011,
+        "election": "Puducherry Assembly",
+        "role": "MLA",
+        "constituency": "Kamaraj Nagar",
+        "assets": 57053160,
+        "liabilities": 0
+      },
+      {
+        "year": 2016,
+        "election": "Puducherry Assembly",
+        "role": "MLA",
+        "constituency": "Kamaraj Nagar",
+        "assets": 80027375,
+        "liabilities": 0
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Puducherry",
+        "assets": 108015548,
+        "liabilities": 0
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Puducherry",
+        "assets": 157249699,
+        "liabilities": 0
+      },
+      {
+        "year": 2026,
+        "election": "Puducherry Assembly",
+        "role": "MLA Candidate",
+        "constituency": "Thattanchavady",
+        "assets": 210986272,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "manish-tewari",
+    "name": "Manish Tewari",
+    "party": "INC",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Chandigarh",
+    "state": "Chandigarh",
+    "age": 58,
+    "education": "Graduate Professional",
+    "firstElectedYear": 2009,
+    "firstRole": "MP (Ludhiana, Lok Sabha)",
+    "firstMpYear": 2009,
+    "firstMlaYear": null,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2004,
+        "election": "Lok Sabha",
+        "role": "Candidate",
+        "constituency": "Ludhiana",
+        "assets": 10842494,
+        "liabilities": 479251
+      },
+      {
+        "year": 2009,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Ludhiana",
+        "assets": 29941543,
+        "liabilities": 0
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Anandpur Sahib",
+        "assets": 154637860,
+        "liabilities": 0
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Chandigarh",
+        "assets": 296842688,
+        "liabilities": 24993400
+      }
+    ]
+  },
+  {
+    "id": "bishnu-pada-ray",
+    "name": "Bishnu Pada Ray",
+    "party": "BJP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Andaman & Nicobar Islands",
+    "state": "Andaman & Nicobar Islands",
+    "age": 73,
+    "education": "Graduate",
+    "firstElectedYear": 1999,
+    "firstRole": "MP (Andaman & Nicobar Islands)",
+    "firstMpYear": 1999,
+    "firstMlaYear": null,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2004,
+        "election": "Lok Sabha",
+        "role": "Candidate",
+        "constituency": "Andaman & Nicobar Islands",
+        "assets": 1250619,
+        "liabilities": 128710
+      },
+      {
+        "year": 2009,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Andaman & Nicobar Islands",
+        "assets": 1241034,
+        "liabilities": 0
+      },
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Andaman & Nicobar Islands",
+        "assets": 5658980,
+        "liabilities": 175115
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Andaman & Nicobar Islands",
+        "assets": 27439170,
+        "liabilities": 302788
+      }
+    ]
+  },
+  {
+    "id": "lalubhai-babubhai-patel",
+    "name": "Lalubhai Babubhai Patel",
+    "party": "BJP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha (Former MP)",
+    "constituency": "Daman & Diu",
+    "state": "Dadra & Nagar Haveli and Daman & Diu",
+    "age": 68,
+    "education": "8th Pass",
+    "firstElectedYear": 2009,
+    "firstRole": "MP (Daman & Diu, Lok Sabha)",
+    "firstMpYear": 2009,
+    "firstMlaYear": null,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Daman & Diu",
+        "assets": 213993750,
+        "liabilities": 9969514
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "Candidate",
+        "constituency": "Daman & Diu",
+        "assets": 291980874,
+        "liabilities": 27783055
+      }
+    ]
+  },
+  {
+    "id": "mohmad-haneefa",
+    "name": "Mohmad Haneefa",
+    "party": "IND",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Ladakh",
+    "state": "Ladakh",
+    "age": 55,
+    "education": "10th Pass",
+    "firstElectedYear": 2024,
+    "firstRole": "MP (Ladakh, Lok Sabha)",
+    "firstMpYear": 2024,
+    "firstMlaYear": null,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Ladakh",
+        "assets": 32761570,
+        "liabilities": 150000
+      }
+    ]
+  },
+  {
+    "id": "muhammed-hamdullah-sayeed",
+    "name": "Muhammed Hamdullah Sayeed",
+    "party": "INC",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Lakshadweep",
+    "state": "Lakshadweep",
+    "age": 41,
+    "education": "Graduate Professional",
+    "firstElectedYear": 2009,
+    "firstRole": "MP (Lakshadweep, Lok Sabha)",
+    "firstMpYear": 2009,
+    "firstMlaYear": null,
+    "criminalCases": 0,
+    "filings": [
+      {
+        "year": 2009,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Lakshadweep",
+        "assets": 20977767,
+        "liabilities": 0
+      },
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "Candidate",
+        "constituency": "Lakshadweep",
+        "assets": 40192946,
+        "liabilities": 358156
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "Candidate",
+        "constituency": "Lakshadweep",
+        "assets": 95047817,
+        "liabilities": 445771
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Lakshadweep",
+        "assets": 148548173,
+        "liabilities": 0
+      }
+    ]
+  },
+  {
+    "id": "sangeeta-kumari-singh-deo",
+    "name": "Sangeeta Kumari Singh Deo",
+    "party": "BJP",
+    "house": "MP",
+    "houseLabel": "Lok Sabha",
+    "constituency": "Bolangir",
+    "state": "Odisha",
+    "age": 62,
+    "education": "Graduate",
+    "firstElectedYear": 1998,
+    "firstRole": "MP (Bolangir, Lok Sabha)",
+    "firstMpYear": 1998,
+    "firstMlaYear": null,
+    "criminalCases": 1,
+    "filings": [
+      {
+        "year": 2004,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Bolangir",
+        "assets": 26899686,
+        "liabilities": 383762,
+        "sourceUrl": "https://www.myneta.info/loksabha2004/candidate.php?candidate_id=2883"
+      },
+      {
+        "year": 2009,
+        "election": "Lok Sabha",
+        "role": "Candidate",
+        "constituency": "Bolangir",
+        "assets": 45688804,
+        "liabilities": 0
+      },
+      {
+        "year": 2014,
+        "election": "Lok Sabha",
+        "role": "Candidate",
+        "constituency": "Bolangir",
+        "assets": 62357000,
+        "liabilities": 0
+      },
+      {
+        "year": 2019,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Bolangir",
+        "assets": 379590851,
+        "liabilities": 7500000,
+        "sourceUrl": "https://www.myneta.info/LokSabha2019/candidate.php?candidate_id=5560"
+      },
+      {
+        "year": 2024,
+        "election": "Lok Sabha",
+        "role": "MP",
+        "constituency": "Bolangir",
+        "assets": 673060630,
+        "liabilities": 7500000,
+        "sourceUrl": "https://www.myneta.info/LokSabha2024/candidate.php?candidate_id=7154"
+      }
+    ]
+  }
+]

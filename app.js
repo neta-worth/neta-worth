@@ -1,0 +1,1098 @@
+(() => {
+  const statsCache = new Map();
+  const data = Object.freeze(
+    (window.NETAWORTH_INITIAL_DATA || []).map(d =>
+      Object.freeze({ ...d, filings: Object.freeze(d.filings.map(f => Object.freeze({ ...f }))) })
+    )
+  );
+
+  const SUGGESTED_COMPARE_IDS = [
+    'himanta-biswa-sarma-jalukbari-mla',
+    'rahul-gandhi-rae-bareli-mp',
+    'amit-shah-gandhinagar-mp',
+    'narendra-modi-varanasi-mp',
+    'omar-abdullah-ganderbal-mla',
+    'd-k-shivakumar-kanakapura-mla',
+    'gaurav-gogoi',
+    'shashi-tharoor-thiruvananthapuram-mp',
+    'mamata-banerjee'
+  ];
+
+  function resolveInitialId(preferredIds) {
+    for (const id of preferredIds) {
+      if (data.some(d => d.id === id)) return id;
+    }
+    const multi = data.find(d => d.filings.length >= 2);
+    return (multi || data[0])?.id || '';
+  }
+
+  function resolveInitialCompareIds() {
+    const picks = ['rahul-gandhi-rae-bareli-mp', 'himanta-biswa-sarma-jalukbari-mla', 'omar-abdullah-ganderbal-mla']
+      .filter(id => data.some(d => d.id === id));
+    if (picks.length >= 2) return picks;
+    return data.filter(d => d.filings.length >= 2).slice(0, 3).map(d => d.id);
+  }
+
+  const state = {
+    view: 'directory',
+    metric: 'net',
+    selectedId: resolveInitialId(['himanta-biswa-sarma-jalukbari-mla', 'rahul-gandhi-rae-bareli-mp']),
+    chartMode: 'line',
+    showOverlay: true,
+    filingsNewestFirst: true,
+    compareIds: resolveInitialCompareIds(),
+    compareScale: 'idx',
+    compareQuery: '',
+    page: 1,
+    pageSize: 50,
+    filters: { search: '', house: 'ALL', state: 'ALL', party: 'ALL', trend: 'ALL', sort: 'latest_desc' }
+  };
+
+  function getMetricValue(f, metric = state.metric) {
+    return metric === 'gross' ? f.assets : (f.assets - f.liabilities);
+  }
+
+  function formatINRCompact(val) {
+    const sign = val < 0 ? '-' : '';
+    const abs = Math.abs(val);
+    if (abs >= 1e7) return `${sign}₹${(abs / 1e7).toFixed(2)} Cr`;
+    if (abs >= 1e5) return `${sign}₹${(abs / 1e5).toFixed(2)} L`;
+    if (abs >= 1e3) return `${sign}₹${(abs / 1e3).toFixed(1)} K`;
+    return `${sign}₹${Math.round(abs)}`;
+  }
+
+  function formatINRFull(val) {
+    const sign = val < 0 ? '-' : '';
+    return `${sign}₹${Math.round(Math.abs(val)).toLocaleString('en-IN')}`;
+  }
+
+  function formatPct(pct) {
+    if (pct === null || pct === undefined || !isFinite(pct)) return '—';
+    return `${pct > 0 ? '+' : ''}${pct.toFixed(1)}%`;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function getInitials(name) {
+    return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  }
+
+  function computeStats(neta, metric = state.metric) {
+    const key = `${neta.id}|${metric}`;
+    const cached = statsCache.get(key);
+    if (cached) return cached;
+
+    const sorted = [...neta.filings].sort((a, b) => a.year - b.year);
+    const first = sorted[0];
+    const latest = sorted[sorted.length - 1];
+    const prev = sorted.length > 1 ? sorted[sorted.length - 2] : null;
+    const firstVal = getMetricValue(first, metric);
+    const latestVal = getMetricValue(latest, metric);
+    const prevVal = prev ? getMetricValue(prev, metric) : null;
+    const overallDiff = latestVal - firstVal;
+    const overallPct = (sorted.length > 1 && firstVal !== 0) ? (overallDiff / Math.abs(firstVal)) * 100 : null;
+    const lastDiff = prev !== null ? latestVal - prevVal : 0;
+    const lastPct = (prev !== null && prevVal !== 0) ? (lastDiff / Math.abs(prevVal)) * 100 : null;
+    const span = Math.max(1, latest.year - first.year);
+    const cagr = (sorted.length > 1 && firstVal > 0 && latestVal > 0 && latest.year > first.year)
+      ? (Math.pow(latestVal / firstVal, 1 / span) - 1) * 100 : null;
+
+    let hadReduction = false;
+    for (let i = 1; i < sorted.length; i++) {
+      if (getMetricValue(sorted[i], metric) < getMetricValue(sorted[i - 1], metric)) {
+        hadReduction = true;
+        break;
+      }
+    }
+
+    const result = {
+      sorted, first, latest, prev, firstVal, latestVal, prevVal,
+      overallDiff, overallPct, lastDiff, lastPct, cagr, hadReduction,
+      yearsInOffice: Math.max(0, 2026 - neta.firstElectedYear)
+    };
+    statsCache.set(key, result);
+    return result;
+  }
+
+  function renderSparklineSVG(neta) {
+    const stats = computeStats(neta);
+    const pts = stats.sorted.map(f => getMetricValue(f));
+    const w = 96, h = 28, pad = 4;
+    if (pts.length === 1) {
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+        <line x1="16" y1="14" x2="80" y2="14" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="3 3" />
+        <circle cx="48" cy="14" r="3.2" fill="var(--muted)" />
+      </svg>`;
+    }
+    const min = Math.min(...pts), max = Math.max(...pts);
+    const span = max - min || 1;
+    const coords = pts.map((v, i) => ({
+      x: pad + (i / (pts.length - 1)) * (w - 2 * pad),
+      y: h - pad - ((v - min) / span) * (h - 2 * pad),
+      v
+    }));
+    const poly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+    const stroke = stats.lastDiff < 0 ? 'var(--error)' : 'var(--success)';
+    const dots = coords.map((c, idx) => {
+      const dip = idx > 0 && coords[idx].v < coords[idx - 1].v;
+      return `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${idx === coords.length - 1 ? 2.8 : 1.8}" fill="${dip ? 'var(--error)' : stroke}" />`;
+    }).join('');
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+      <polyline fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+      ${dots}
+    </svg>`;
+  }
+
+  function populateFilters() {
+    const stateSel = document.getElementById('filter-state');
+    const partySel = document.getElementById('filter-party');
+    const cs = state.filters.state;
+    const cp = state.filters.party;
+
+    const stateCounts = new Map();
+    const partyCounts = new Map();
+    for (const d of data) {
+      stateCounts.set(d.state, (stateCounts.get(d.state) || 0) + 1);
+      partyCounts.set(d.party, (partyCounts.get(d.party) || 0) + 1);
+    }
+
+    const states = [...stateCounts.keys()].sort((a, b) => a.localeCompare(b));
+    const parties = [...partyCounts.keys()].sort((a, b) => {
+      const diff = partyCounts.get(b) - partyCounts.get(a);
+      return diff !== 0 ? diff : a.localeCompare(b);
+    });
+
+    stateSel.innerHTML = `<option value="ALL">All States &amp; UTs (${states.length})</option>` +
+      states.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)} (${stateCounts.get(s)})</option>`).join('');
+
+    partySel.innerHTML = `<option value="ALL">All Parties (${parties.length})</option>` +
+      parties.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)} (${partyCounts.get(p)})</option>`).join('');
+
+    stateSel.value = states.includes(cs) ? cs : 'ALL';
+    partySel.value = parties.includes(cp) ? cp : 'ALL';
+
+    const lsCount = data.filter(d => d.houseLabel === 'Lok Sabha').length;
+    const rsCount = data.filter(d => d.houseLabel === 'Rajya Sabha').length;
+    const mlaCount = data.filter(d => d.house === 'MLA').length;
+    document.getElementById('dataset-meta').textContent =
+      `${data.length.toLocaleString('en-IN')} profiles (${lsCount} LS MPs · ${rsCount} RS MPs · ${mlaCount.toLocaleString('en-IN')} MLAs) · ${states.length} States & UTs`;
+  }
+
+  const SEARCH_TITLES = new Set([
+    'yogi', 'shri', 'sri', 'smt', 'shrimati', 'dr', 'prof', 'adv', 'pm', 'cm',
+    'mahant', 'swami', 'sadhvi', 'baba', 'pandit', 'maulana', 'sardar', 'mr', 'mrs', 'ms'
+  ]);
+  const SEARCH_ALIASES = [
+    ['adityanath', 'yogi adityanath ajay singh bisht'],
+    ['kangna ranaut', 'kangana ranaut'],
+    ['hemamalini', 'hema malini'],
+    ['kalvakuntla chandrashekar rao', 'kcr'],
+    ['kalvakuntla taraka rama rao', 'ktr'],
+    ['chandrababu naidu', 'cbn n chandrababu naidu'],
+    ['subrahmanyam jaishankar', 's jaishankar'],
+    ['bolangir', 'balangir'],
+    ['odisha', 'orissa'],
+    ['bengaluru', 'bangalore'],
+    ['mumbai', 'bombay'],
+    ['kolkata', 'calcutta'],
+    ['chennai', 'madras'],
+    ['puducherry', 'pondicherry'],
+    ['varanasi', 'banaras'],
+    ['prayagraj', 'allahabad'],
+    ['gurugram', 'gurgaon'],
+    ['thiruvananthapuram', 'trivandrum'],
+    ['guwahati', 'gauhati'],
+    ['ayodhya', 'faizabad']
+  ];
+
+  function editDistanceLe1(a, b) {
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 1) return false;
+    let i = 0, j = 0, edits = 0;
+    while (i < la && j < lb) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++edits > 1) return false;
+      if (la > lb) i++;
+      else if (lb > la) j++;
+      else { i++; j++; }
+    }
+    if (i < la || j < lb) edits++;
+    return edits <= 1;
+  }
+
+  const searchIndex = new Map();
+  function getSearchEntry(neta) {
+    let entry = searchIndex.get(neta.id);
+    if (!entry) {
+      const raw = `${neta.name} ${neta.constituency} ${neta.state} ${neta.party} ${neta.house} ${neta.houseLabel}`.toLowerCase();
+      let norm = raw.replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      for (const [needle, extra] of SEARCH_ALIASES) {
+        if (norm.includes(needle)) norm += ' ' + extra;
+      }
+      entry = { norm, compact: norm.replace(/\s+/g, ''), words: norm.split(' ') };
+      searchIndex.set(neta.id, entry);
+    }
+    return entry;
+  }
+
+  function matchesSearch(neta, rawQuery) {
+    const q = String(rawQuery || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!q) return true;
+    const { norm, compact, words } = getSearchEntry(neta);
+    let tokens = q.split(' ');
+    const nonTitleTokens = tokens.filter(t => !SEARCH_TITLES.has(t));
+    if (nonTitleTokens.length > 0) tokens = nonTitleTokens;
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      if (norm.includes(tok) || (tok.length >= 2 && compact.includes(tok))) continue;
+      if (tok.length >= 5 && words.some(w => w.length >= 4 && editDistanceLe1(tok, w))) continue;
+      return false;
+    }
+    return true;
+  }
+
+  function getFilteredList() {
+    const q = state.filters.search.trim();
+    const out = [];
+    for (const neta of data) {
+      if (state.filters.house === 'MP' && neta.house !== 'MP') continue;
+      if (state.filters.house === 'MP_LS' && neta.houseLabel !== 'Lok Sabha') continue;
+      if (state.filters.house === 'MP_RS' && neta.houseLabel !== 'Rajya Sabha') continue;
+      if (state.filters.house === 'MLA' && neta.house !== 'MLA') continue;
+      if (state.filters.state !== 'ALL' && neta.state !== state.filters.state) continue;
+      if (state.filters.party !== 'ALL' && neta.party !== state.filters.party) continue;
+      if (state.filters.trend === 'MULTI' && neta.filings.length < 2) continue;
+
+      if (q && !matchesSearch(neta, q)) continue;
+
+      const stats = computeStats(neta);
+      if (state.filters.trend === 'GREW' && (neta.filings.length < 2 || stats.overallDiff <= 0)) continue;
+      if (state.filters.trend === 'REDUCED' && !stats.hadReduction) continue;
+      if (state.filters.trend === 'DEBT_FREE' && stats.latest.liabilities > 0) continue;
+
+      out.push({ neta, stats });
+    }
+
+    out.sort((a, b) => {
+      switch (state.filters.sort) {
+        case 'latest_asc': return a.stats.latestVal - b.stats.latestVal;
+        case 'growth_desc': return (b.stats.overallPct ?? -9e9) - (a.stats.overallPct ?? -9e9);
+        case 'last_change_asc': return (a.stats.lastPct ?? 9e9) - (b.stats.lastPct ?? 9e9);
+        case 'first_year_asc': return a.neta.firstElectedYear - b.neta.firstElectedYear;
+        case 'filings_desc': return (b.neta.filings.length - a.neta.filings.length) || (b.stats.latestVal - a.stats.latestVal);
+        default: return b.stats.latestVal - a.stats.latestVal;
+      }
+    });
+    return out;
+  }
+
+  function renderKPIs(items) {
+    const label = state.metric === 'net' ? 'Net Worth' : 'Gross Assets';
+    const vals = items.map(i => i.stats.latestVal).sort((a, b) => a - b);
+    const total = vals.reduce((s, v) => s + v, 0);
+    const med = vals.length
+      ? (vals.length % 2 ? vals[(vals.length - 1) / 2] : (vals[vals.length / 2 - 1] + vals[vals.length / 2]) / 2)
+      : 0;
+    const filings = items.reduce((s, i) => s + i.neta.filings.length, 0);
+    const multiCount = items.filter(i => i.neta.filings.length >= 2).length;
+    const dipped = items.filter(i => i.stats.hadReduction).length;
+
+    const cards = [
+      { l: `Combined ${label}`, v: formatINRCompact(total), s: `Across ${items.length.toLocaleString('en-IN')} listed reps` },
+      { l: `Median ${label}`, v: formatINRCompact(med), s: 'Less skewed by outliers' },
+      { l: 'Affidavits Indexed', v: filings.toLocaleString('en-IN'), s: `${multiCount.toLocaleString('en-IN')} with 2+ election filings` },
+      { l: 'Had a Net Worth Dip', v: dipped.toLocaleString('en-IN'), s: `Out of ${multiCount.toLocaleString('en-IN')} multi-filing reps` }
+    ];
+    document.getElementById('kpi-strip').innerHTML = cards.map(c => `
+      <div class="kpi-card">
+        <div class="kpi-label">${c.l}</div>
+        <div class="kpi-value tabular-nums">${c.v}</div>
+        <div class="kpi-sub">${c.s}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderDirectory() {
+    const items = getFilteredList();
+    renderKPIs(items);
+    document.getElementById('col-metric-header').textContent = state.metric === 'net' ? 'Last Filed Net Worth' : 'Last Filed Gross Assets';
+
+    const tbody = document.getElementById('directory-table-body');
+    const cards = document.getElementById('directory-card-list');
+    const empty = document.getElementById('directory-empty');
+    const paginationBar = document.getElementById('pagination-bar');
+
+    if (!items.length) {
+      document.getElementById('results-count').textContent = `Showing 0 of ${data.length.toLocaleString('en-IN')} representatives`;
+      tbody.innerHTML = '';
+      cards.innerHTML = '';
+      empty.classList.remove('hidden');
+      paginationBar.classList.add('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+
+    const totalPages = Math.max(1, Math.ceil(items.length / state.pageSize));
+    state.page = Math.min(Math.max(1, state.page), totalPages);
+    const startIdx = (state.page - 1) * state.pageSize;
+    const endIdx = Math.min(startIdx + state.pageSize, items.length);
+    const pageItems = items.slice(startIdx, endIdx);
+
+    document.getElementById('results-count').textContent =
+      `Showing ${(startIdx + 1).toLocaleString('en-IN')}–${endIdx.toLocaleString('en-IN')} of ${items.length.toLocaleString('en-IN')} matching (${data.length.toLocaleString('en-IN')} total)`;
+
+    if (items.length > state.pageSize) {
+      paginationBar.classList.remove('hidden');
+      document.getElementById('pagination-info').textContent =
+        `Showing ${(startIdx + 1).toLocaleString('en-IN')}–${endIdx.toLocaleString('en-IN')} of ${items.length.toLocaleString('en-IN')} representatives`;
+      document.getElementById('pagination-page').textContent = `Page ${state.page} of ${totalPages}`;
+      document.getElementById('btn-page-prev').disabled = state.page <= 1;
+      document.getElementById('btn-page-next').disabled = state.page >= totalPages;
+    } else {
+      paginationBar.classList.add('hidden');
+    }
+
+    tbody.innerHTML = pageItems.map(({ neta, stats }) => {
+      const filingLabel = `${neta.filings.length} ${neta.filings.length === 1 ? 'filing' : 'filings'}`;
+      const changeCell = neta.filings.length > 1
+        ? `<div class="rep-name tabular-nums ${stats.overallDiff < 0 ? 'neg' : 'pos'}">${formatPct(stats.overallPct)}</div>
+           <div class="rep-meta tabular-nums ${stats.lastDiff < 0 ? 'neg' : 'pos'}">Last: ${formatPct(stats.lastPct)}</div>`
+        : `<div class="rep-meta">Single filing</div>
+           <div class="rep-meta tabular-nums">Baseline ${stats.latest.year}</div>`;
+
+      return `
+      <tr class="clickable" data-open-id="${escapeHtml(neta.id)}">
+        <td>
+          <div class="rep-cell">
+            <div class="avatar">${getInitials(neta.name)}</div>
+            <div>
+              <div class="rep-name">${escapeHtml(neta.name)}</div>
+              <div class="rep-meta"><strong>${escapeHtml(neta.party)}</strong> · ${filingLabel}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="rep-name">${escapeHtml(neta.constituency)}</div>
+          <div class="rep-meta">${escapeHtml(neta.house)} · ${escapeHtml(neta.state)}</div>
+        </td>
+        <td>
+          <div class="rep-name tabular-nums">${neta.firstElectedYear}</div>
+          <div class="rep-meta">${escapeHtml(neta.firstRole)}</div>
+        </td>
+        <td class="num">
+          <div class="rep-name tabular-nums" title="${formatINRFull(stats.latestVal)}">${formatINRCompact(stats.latestVal)}</div>
+          <div class="rep-meta tabular-nums">Filed ${stats.latest.year}</div>
+        </td>
+        <td class="num">${changeCell}</td>
+        <td class="center">${renderSparklineSVG(neta)}</td>
+        <td class="num">
+          <button type="button" class="btn-secondary" data-open-id="${escapeHtml(neta.id)}">View Filings</button>
+        </td>
+      </tr>
+    `;
+    }).join('');
+
+    cards.innerHTML = pageItems.map(({ neta, stats }) => {
+      const deltaLine = neta.filings.length > 1
+        ? `<div class="rep-meta tabular-nums ${stats.lastDiff < 0 ? 'neg' : 'pos'}">Latest: ${formatPct(stats.lastPct)} · Overall: ${formatPct(stats.overallPct)}</div>`
+        : `<div class="rep-meta">Single ECI filing (${stats.latest.year})</div>`;
+
+      return `
+      <article class="rep-card" data-open-id="${escapeHtml(neta.id)}">
+        <div class="rep-card-head">
+          <div class="rep-cell">
+            <div class="avatar">${getInitials(neta.name)}</div>
+            <div>
+              <div class="rep-name">${escapeHtml(neta.name)}</div>
+              <div class="rep-meta">${escapeHtml(neta.party)} · ${escapeHtml(neta.house)} · ${escapeHtml(neta.constituency)}, ${escapeHtml(neta.state)}</div>
+            </div>
+          </div>
+          <span class="est-badge tabular-nums">Est. ${neta.firstElectedYear}</span>
+        </div>
+        <div class="rep-card-foot">
+          <div>
+            <div class="rep-meta">Last Filed (${stats.latest.year})</div>
+            <div class="kpi-value tabular-nums">${formatINRCompact(stats.latestVal)}</div>
+            ${deltaLine}
+          </div>
+          <div>${renderSparklineSVG(neta)}</div>
+        </div>
+      </article>
+    `;
+    }).join('');
+
+    document.querySelectorAll('[data-open-id]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openProfile(el.getAttribute('data-open-id'));
+      });
+    });
+  }
+
+  function openProfile(id) {
+    state.selectedId = id;
+    setView('profile');
+  }
+
+  function buildEciLookupUrl(neta, filing = null) {
+    const parts = ['site:affidavit.eci.gov.in', `"${neta.name}"`];
+    const constituency = (filing && filing.constituency) || neta.constituency;
+    if (constituency) parts.push(`"${constituency}"`);
+    if (filing && filing.year) parts.push(String(filing.year));
+    return `https://www.google.com/search?q=${encodeURIComponent(parts.join(' '))}`;
+  }
+
+  function renderProfile() {
+    const neta = data.find(d => d.id === state.selectedId) || data[0];
+    if (!neta) return;
+    state.selectedId = neta.id;
+    const stats = computeStats(neta);
+    const metricName = state.metric === 'net' ? 'Net Worth' : 'Gross Assets';
+    const isMulti = neta.filings.length > 1;
+
+    const sameState = data
+      .filter(d => d.state === neta.state)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    document.getElementById('profile-switcher').innerHTML =
+      `<optgroup label="${escapeHtml(neta.state)} (${sameState.length})">` +
+      sameState.map(d =>
+        `<option value="${escapeHtml(d.id)}" ${d.id === neta.id ? 'selected' : ''}>${escapeHtml(d.name)} (${escapeHtml(d.constituency)} · ${escapeHtml(d.house)})</option>`
+      ).join('') +
+      `</optgroup>`;
+
+    document.getElementById('btn-toggle-compare-current').textContent =
+      state.compareIds.includes(neta.id) ? '✓ In Compare' : '+ Compare';
+
+    const tenureParts = [];
+    if (neta.firstMlaYear) tenureParts.push(`Became MLA: <strong>${neta.firstMlaYear}</strong>`);
+    if (neta.firstMpYear) tenureParts.push(`Became MP: <strong>${neta.firstMpYear}</strong>`);
+
+    const latestSourceUrl = stats.latest.sourceUrl || `https://www.myneta.info/search_myneta.php?q=${encodeURIComponent(neta.name)}`;
+    const eciLookupUrl = buildEciLookupUrl(neta, stats.latest.year >= 2019 ? stats.latest : null);
+
+    document.getElementById('profile-hero').innerHTML = `
+      <div class="hero-top">
+        <div class="hero-identity">
+          <div class="hero-avatar">${getInitials(neta.name)}</div>
+          <div>
+            <div class="hero-name-row">
+              <h2 class="hero-name">${escapeHtml(neta.name)}</h2>
+              <span class="party-badge">${escapeHtml(neta.party)}</span>
+              <span class="edition-tag">${escapeHtml(neta.house)} · ${escapeHtml(neta.houseLabel)}</span>
+            </div>
+            <div class="rep-meta" style="margin-top:6px;">
+              <strong>Constituency:</strong> ${escapeHtml(neta.constituency)}, ${escapeHtml(neta.state)} ·
+              ${neta.age ? `<strong>Age:</strong> ${neta.age} · ` : ''}
+              <strong>Education:</strong> ${escapeHtml(neta.education || 'N/A')} ·
+              <strong>Criminal Cases:</strong> ${neta.criminalCases ?? 0}
+            </div>
+            <div>
+              <span class="tenure-pill">First Elected: <strong>${neta.firstElectedYear}</strong> · ${escapeHtml(neta.firstRole)}${stats.yearsInOffice > 0 ? ` (${stats.yearsInOffice} yrs)` : ' (Current term)'}</span>
+              ${tenureParts.length > 1 ? `<span class="tenure-pill">${tenureParts.join(' · ')}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="hero-worth-box">
+          <div class="rep-meta">Last Filed ${metricName} (${stats.latest.year})</div>
+          <div class="hero-worth-amount tabular-nums">${formatINRCompact(stats.latestVal)}</div>
+          <div class="rep-meta tabular-nums">${formatINRFull(stats.latestVal)}</div>
+        </div>
+      </div>
+
+      <div class="hero-metrics-grid">
+        <div>
+          <div class="rep-meta">Overall Change (${isMulti ? `${stats.first.year}→${stats.latest.year}` : stats.first.year})</div>
+          <div class="rep-name tabular-nums ${isMulti ? (stats.overallDiff < 0 ? 'neg' : 'pos') : 'muted'}">${isMulti ? formatPct(stats.overallPct) : 'Baseline'}</div>
+          <div class="rep-meta tabular-nums">${isMulti ? `${stats.overallDiff >= 0 ? '+' : ''}${formatINRCompact(stats.overallDiff)}` : '1 filing recorded'}</div>
+        </div>
+        <div>
+          <div class="rep-meta">Latest Cycle (${stats.prev ? stats.prev.year + '→' + stats.latest.year : 'Single'})</div>
+          <div class="rep-name tabular-nums ${stats.prev ? (stats.lastDiff < 0 ? 'neg' : 'pos') : 'muted'}">${stats.prev ? formatPct(stats.lastPct) : '—'}</div>
+          <div class="rep-meta tabular-nums">${stats.prev ? (stats.lastDiff >= 0 ? '+' : '') + formatINRCompact(stats.lastDiff) : 'No prior filing'}</div>
+        </div>
+        <div>
+          <div class="rep-meta">Annualized Rate (CAGR)</div>
+          <div class="rep-name tabular-nums">${stats.cagr !== null ? formatPct(stats.cagr) + '/yr' : '—'}</div>
+          <div class="rep-meta">${isMulti ? `Across ${stats.latest.year - stats.first.year} filing years` : 'Requires 2+ filings'}</div>
+        </div>
+        <div>
+          <div class="rep-meta">Last Declared Liabilities</div>
+          <div class="rep-name tabular-nums">${formatINRCompact(stats.latest.liabilities)}</div>
+          <div class="rep-meta">Gross Assets: ${formatINRCompact(stats.latest.assets)}</div>
+        </div>
+      </div>
+
+      <div class="hero-sources-bar">
+        <a href="https://affidavit.eci.gov.in/" target="_blank" rel="noopener noreferrer" class="source-pill primary-eci" title="Official Election Commission of India Affidavit Portal (select Election, State &amp; Constituency for signed Form 26 PDFs from 2019+)">
+          Official ECI Affidavit Portal ↗
+        </a>
+        <a href="${eciLookupUrl}" target="_blank" rel="noopener noreferrer" class="source-pill" title="Locate ${escapeHtml(neta.name)}'s official profile page on affidavit.eci.gov.in">
+          Find ${escapeHtml(neta.name)} on ECI Portal ↗
+        </a>
+        <a href="${escapeHtml(latestSourceUrl)}" target="_blank" rel="noopener noreferrer" class="source-pill" title="Full itemized ECI Form 26 affidavit breakdown (${stats.latest.year})">
+          Latest Form 26 Breakdown (${stats.latest.year}) ↗
+        </a>
+        <span class="source-note">Signed PDFs (2019+) live on affidavit.eci.gov.in</span>
+      </div>
+    `;
+
+    document.getElementById('chart-mode-line').classList.toggle('active', state.chartMode === 'line');
+    document.getElementById('chart-mode-delta').classList.toggle('active', state.chartMode === 'delta');
+    document.getElementById('overlay-toggle-wrap').classList.toggle('hidden', state.chartMode !== 'line');
+    document.getElementById('chart-title').textContent = state.chartMode === 'line'
+      ? `${metricName} Growth & Reduction Over Filings`
+      : `Cycle-to-Cycle ${metricName} Growth / Reduction (%)`;
+
+    renderProfileChart(neta, stats);
+    renderFilingsTable(neta, stats);
+  }
+
+  function renderProfileChart(neta, stats) {
+    const container = document.getElementById('profile-chart-container');
+    const tooltip = document.getElementById('profile-chart-tooltip');
+    const legend = document.getElementById('chart-legend');
+    const filings = stats.sorted;
+    const W = 760, H = 310;
+    const pad = { top: 34, right: 32, bottom: 48, left: 78 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    if (state.chartMode === 'line') {
+      const years = filings.map(f => f.year);
+      const minYear = Math.min(...years), maxYear = Math.max(...years);
+      const yrSpan = Math.max(1, maxYear - minYear);
+
+      const vals = filings.map(f => getMetricValue(f));
+      let allY = [...vals];
+      if (state.showOverlay) allY = allY.concat(filings.map(f => f.assets), filings.map(f => f.liabilities));
+      const minY = Math.min(0, ...allY);
+      const maxY = Math.max(...allY) * 1.14 || 1;
+      const ySpan = maxY - minY || 1;
+
+      const xOf = yr => pad.left + (filings.length === 1 ? plotW / 2 : ((yr - minYear) / yrSpan) * plotW);
+      const yOf = val => pad.top + plotH - ((val - minY) / ySpan) * plotH;
+
+      let gridSvg = '';
+      for (let i = 0; i <= 4; i++) {
+        const val = minY + (ySpan * i) / 4;
+        const y = yOf(val);
+        gridSvg += `
+          <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="${i === 0 ? '' : '3 4'}" />
+          <text x="${pad.left - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12" class="tabular-nums">${formatINRCompact(val)}</text>
+        `;
+      }
+
+      const milestones = [];
+      if (neta.firstMlaYear && neta.firstMlaYear >= minYear && neta.firstMlaYear <= maxYear) {
+        milestones.push({ year: neta.firstMlaYear, label: `Became MLA (${neta.firstMlaYear})` });
+      }
+      if (neta.firstMpYear && neta.firstMpYear >= minYear && neta.firstMpYear <= maxYear && neta.firstMpYear !== neta.firstMlaYear) {
+        milestones.push({ year: neta.firstMpYear, label: `Became MP (${neta.firstMpYear})` });
+      }
+      const milestoneSvg = milestones.map((m, idx) => {
+        const mx = xOf(m.year);
+        const anchor = mx > W - 160 ? 'end' : (mx < pad.left + 120 ? 'start' : 'middle');
+        const dx = anchor === 'end' ? -6 : (anchor === 'start' ? 6 : 0);
+        return `
+          <line x1="${mx.toFixed(1)}" y1="${pad.top - 6}" x2="${mx.toFixed(1)}" y2="${pad.top + plotH}" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <text x="${(mx + dx).toFixed(1)}" y="${pad.top - 12 - idx * 14}" text-anchor="${anchor}" fill="var(--warning)" font-size="12" font-weight="600">${m.label}</text>
+        `;
+      }).join('');
+
+      const liabBarsSvg = state.showOverlay ? filings.map(f => {
+        if (f.liabilities <= 0) return '';
+        const cx = xOf(f.year), baseY = yOf(0), topY = yOf(f.liabilities);
+        return `<rect x="${(cx - 10).toFixed(1)}" y="${topY.toFixed(1)}" width="20" height="${Math.max(2, baseY - topY).toFixed(1)}" rx="3" fill="var(--error)" opacity="0.22" />`;
+      }).join('') : '';
+
+      const grossPathSvg = (state.showOverlay && state.metric === 'net' && filings.length > 1 && filings.some(f => f.liabilities > 0))
+        ? `<polyline fill="none" stroke="var(--chart-2)" stroke-width="1.8" stroke-dasharray="5 4" points="${filings.map(f => `${xOf(f.year).toFixed(1)},${yOf(f.assets).toFixed(1)}`).join(' ')}" opacity="0.85" />`
+        : '';
+
+      const zeroY = yOf(0);
+      const areaSvg = filings.length > 1
+        ? `<polygon points="${[
+            `${xOf(filings[0].year).toFixed(1)},${zeroY.toFixed(1)}`,
+            ...filings.map(f => `${xOf(f.year).toFixed(1)},${yOf(getMetricValue(f)).toFixed(1)}`),
+            `${xOf(filings[filings.length - 1].year).toFixed(1)},${zeroY.toFixed(1)}`
+          ].join(' ')}" fill="url(#nwGrad)" />`
+        : '';
+
+      let segmentsSvg = '';
+      for (let i = 1; i < filings.length; i++) {
+        const v0 = getMetricValue(filings[i - 1]), v1 = getMetricValue(filings[i]);
+        segmentsSvg += `<line x1="${xOf(filings[i - 1].year).toFixed(1)}" y1="${yOf(v0).toFixed(1)}" x2="${xOf(filings[i].year).toFixed(1)}" y2="${yOf(v1).toFixed(1)}" stroke="${v1 < v0 ? 'var(--error)' : 'var(--chart-1)'}" stroke-width="3" stroke-linecap="round" />`;
+      }
+
+      const pointsSvg = filings.map((f, i) => {
+        const val = getMetricValue(f);
+        const isDip = i > 0 && val < getMetricValue(filings[i - 1]);
+        const cx = xOf(f.year), cy = yOf(val);
+        return `
+          <g class="chart-hit" style="cursor:pointer" data-idx="${i}">
+            <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="16" fill="transparent" />
+            <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.5" fill="var(--surface)" stroke="${isDip ? 'var(--error)' : 'var(--chart-1)'}" stroke-width="2.5" />
+            ${isDip ? `<text x="${cx.toFixed(1)}" y="${(cy - 12).toFixed(1)}" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">▼ Dip</text>` : ''}
+            ${filings.length === 1 ? `<text x="${cx.toFixed(1)}" y="${(cy - 14).toFixed(1)}" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700" class="tabular-nums">${formatINRCompact(val)}</text>` : ''}
+            <text x="${cx.toFixed(1)}" y="${H - 18}" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="600" class="tabular-nums">${f.year}</text>
+            <text x="${cx.toFixed(1)}" y="${H - 4}" text-anchor="middle" fill="var(--muted)" font-size="12">${escapeHtml(f.role)}</text>
+          </g>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="Net worth chart for ${escapeHtml(neta.name)}">
+          <defs>
+            <linearGradient id="nwGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--chart-1)" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="var(--chart-1)" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          ${gridSvg}${milestoneSvg}${liabBarsSvg}${areaSvg}${grossPathSvg}${segmentsSvg}${pointsSvg}
+        </svg>
+      `;
+
+      const note = neta.firstElectedYear < minYear
+        ? `First elected in <strong>${neta.firstElectedYear}</strong> (${escapeHtml(neta.firstRole)}) — predates ${minYear} digitized archive`
+        : `Entered legislature in <strong>${neta.firstElectedYear}</strong> (marked on chart)`;
+
+      legend.innerHTML = `
+        <div class="legend-items">
+          <span><span class="legend-swatch" style="background:var(--chart-1)"></span>Growth</span>
+          <span><span class="legend-swatch" style="background:var(--error)"></span>Reduction</span>
+          ${milestones.length ? `<span><span class="legend-swatch" style="border-top:2px dashed var(--warning);height:0"></span>Became MP/MLA</span>` : ''}
+          ${state.showOverlay ? `<span><span class="legend-swatch" style="background:var(--error);opacity:0.35;height:10px"></span>Liabilities</span>` : ''}
+          ${state.showOverlay && state.metric === 'net' && filings.length > 1 ? `<span><span class="legend-swatch" style="border-top:2px dashed var(--chart-2);height:0"></span>Gross Assets</span>` : ''}
+        </div>
+        <div>${note}</div>
+      `;
+    } else {
+      const deltas = [];
+      for (let i = 1; i < filings.length; i++) {
+        const v0 = getMetricValue(filings[i - 1]), v1 = getMetricValue(filings[i]);
+        const diff = v1 - v0;
+        deltas.push({ idx: i, label: `${filings[i - 1].year}→${filings[i].year}`, diff, pct: v0 !== 0 ? (diff / Math.abs(v0)) * 100 : 0 });
+      }
+      if (!deltas.length) {
+        container.innerHTML = `<div class="empty-state"><p class="empty-title">Single ECI Filing (${filings[0].year})</p><p class="empty-sub">First-term representative — cycle-to-cycle growth/reduction bars appear once a second election affidavit is filed.</p></div>`;
+        legend.innerHTML = `<div>Baseline filing recorded in <strong>${filings[0].year}</strong> (${escapeHtml(filings[0].election)})</div>`;
+        return;
+      }
+      const maxAbs = Math.max(25, ...deltas.map(d => Math.abs(d.pct))) * 1.22;
+      const hasNeg = deltas.some(d => d.pct < 0);
+      const minPct = hasNeg ? -maxAbs : 0;
+      const span = maxAbs - minPct || 1;
+      const yOf = p => pad.top + plotH - ((p - minPct) / span) * plotH;
+      const zeroY = yOf(0);
+      const ticks = hasNeg ? [-maxAbs, -maxAbs / 2, 0, maxAbs / 2, maxAbs] : [0, maxAbs * 0.25, maxAbs * 0.5, maxAbs * 0.75, maxAbs];
+      const gridSvg = ticks.map(t => {
+        const y = yOf(t);
+        return `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="${t === 0 ? '' : '3 4'}" stroke-width="${t === 0 ? 1.5 : 1}" />
+          <text x="${pad.left - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12" class="tabular-nums">${t > 0 ? '+' : ''}${Math.round(t)}%</text>`;
+      }).join('');
+
+      const step = plotW / Math.max(1, deltas.length);
+      const barW = Math.min(68, step * 0.54);
+      const barsSvg = deltas.map((d, i) => {
+        const cx = pad.left + step * i + step / 2;
+        const yVal = yOf(d.pct);
+        const yTop = Math.min(zeroY, yVal);
+        const bh = Math.max(4, Math.abs(yVal - zeroY));
+        const fill = d.pct < 0 ? 'var(--error)' : 'var(--success)';
+        return `<g class="chart-hit" style="cursor:pointer" data-idx="${d.idx}">
+          <rect x="${(cx - barW / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="5" fill="${fill}" opacity="0.88" />
+          <text x="${cx.toFixed(1)}" y="${(d.pct < 0 ? yTop + bh + 15 : yTop - 8).toFixed(1)}" text-anchor="middle" fill="${fill}" font-size="12" font-weight="700" class="tabular-nums">${formatPct(d.pct)}</text>
+          <text x="${cx.toFixed(1)}" y="${H - 14}" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="600" class="tabular-nums">${d.label}</text>
+        </g>`;
+      }).join('');
+
+      container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="Cycle change chart">${gridSvg}${barsSvg}</svg>`;
+      legend.innerHTML = `
+        <div class="legend-items">
+          <span><span class="legend-swatch" style="background:var(--success);height:10px"></span>Net Worth Grew</span>
+          <span><span class="legend-swatch" style="background:var(--error);height:10px"></span>Net Worth Reduced</span>
+        </div>
+        <div>Percentage change between consecutive election affidavits</div>
+      `;
+    }
+
+    container.querySelectorAll('.chart-hit').forEach(hit => {
+      const show = (e) => {
+        const idx = Number(hit.getAttribute('data-idx'));
+        const f = filings[idx], prev = idx > 0 ? filings[idx - 1] : null;
+        const nw = f.assets - f.liabilities;
+        const prevNw = prev ? prev.assets - prev.liabilities : null;
+        const diff = prevNw !== null ? nw - prevNw : null;
+        const pct = (prevNw !== null && prevNw !== 0) ? (diff / Math.abs(prevNw)) * 100 : null;
+        tooltip.innerHTML = `
+          <div style="font-weight:700">${f.year} · ${escapeHtml(f.election)}</div>
+          <div class="muted">${escapeHtml(f.constituency)} (${escapeHtml(f.role)})</div>
+          <div class="tip-divider tabular-nums">
+            <div class="tip-row"><span class="muted">Assets:</span><span>${formatINRCompact(f.assets)}</span></div>
+            <div class="tip-row"><span class="muted">Liabilities:</span><span>${formatINRCompact(f.liabilities)}</span></div>
+            <div class="tip-row" style="font-weight:700"><span>Net Worth:</span><span>${formatINRCompact(nw)}</span></div>
+            ${prev ? `<div class="tip-row tip-divider ${diff < 0 ? 'neg' : 'pos'}" style="font-weight:700"><span>vs ${prev.year}:</span><span>${formatPct(pct)} (${diff >= 0 ? '+' : ''}${formatINRCompact(diff)})</span></div>` : ''}
+          </div>
+        `;
+        tooltip.classList.remove('hidden');
+        const box = container.parentElement.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        let left = cx - box.left + 14;
+        if (left + 225 > box.width) left = Math.max(8, cx - box.left - 225);
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${Math.max(6, Math.min(cy - box.top - 16, box.height - 145))}px`;
+      };
+      hit.addEventListener('mouseenter', show);
+      hit.addEventListener('mousemove', show);
+      hit.addEventListener('touchstart', show, { passive: true });
+      hit.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+    });
+  }
+
+  function renderFilingsTable(neta, stats) {
+    const asc = stats.sorted;
+    const rows = asc.map((f, i) => {
+      const nw = f.assets - f.liabilities;
+      const prev = i > 0 ? asc[i - 1] : null;
+      const prevNw = prev ? prev.assets - prev.liabilities : null;
+      const diff = prevNw !== null ? nw - prevNw : null;
+      const pct = (prevNw !== null && prevNw !== 0) ? (diff / Math.abs(prevNw)) * 100 : null;
+      return { f, nw, prev, diff, pct, isLatest: i === asc.length - 1 };
+    });
+    const out = state.filingsNewestFirst ? [...rows].reverse() : rows;
+    document.getElementById('btn-flip-filings').textContent = state.filingsNewestFirst ? 'Order: Newest First' : 'Order: Oldest First';
+
+    document.getElementById('filings-table-body').innerHTML = out.map(({ f, nw, prev, diff, pct, isLatest }) => {
+      const links = [];
+      if (f.sourceUrl) {
+        const isAdrPdf = f.sourceUrl.includes('adrindia.org');
+        const lbl = isAdrPdf ? 'ADR Report ↗' : 'Form 26 ↗';
+        const tip = isAdrPdf
+          ? `View official ADR ${f.year} ECI affidavit analysis PDF`
+          : `View full ${f.year} Form 26 affidavit breakdown`;
+        links.push(`<a href="${escapeHtml(f.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="source-link" title="${tip}">${lbl}</a>`);
+      }
+      if (f.year >= 2019) {
+        links.push(`<a href="${buildEciLookupUrl(neta, f)}" target="_blank" rel="noopener noreferrer" class="source-link eci-link" title="Locate ${f.year} affidavit on official affidavit.eci.gov.in">ECI ↗</a>`);
+      }
+      if (!links.length) {
+        links.push(`<a href="https://www.myneta.info/search_myneta.php?q=${encodeURIComponent(neta.name)}" target="_blank" rel="noopener noreferrer" class="source-link">Archive ↗</a>`);
+      }
+      return `
+      <tr>
+        <td>
+          <div class="rep-name tabular-nums">${f.year}${isLatest ? '<span class="latest-pill">Latest</span>' : ''}</div>
+          <div class="rep-meta">${escapeHtml(f.election)}</div>
+        </td>
+        <td>
+          <div class="rep-name">${escapeHtml(f.constituency)}</div>
+          <div class="rep-meta">${escapeHtml(f.role)}</div>
+        </td>
+        <td class="num tabular-nums" title="${formatINRFull(f.assets)}">${formatINRCompact(f.assets)}</td>
+        <td class="num tabular-nums ${f.liabilities > 0 ? 'neg' : 'muted'}" title="${formatINRFull(f.liabilities)}">${f.liabilities > 0 ? formatINRCompact(f.liabilities) : 'Nil'}</td>
+        <td class="num rep-name tabular-nums" title="${formatINRFull(nw)}">${formatINRCompact(nw)}</td>
+        <td class="num">
+          ${prev === null ? '<span class="muted">Baseline filing</span>' : `
+            <div class="rep-name tabular-nums ${diff < 0 ? 'neg' : 'pos'}">${diff < 0 ? '▼' : '▲'} ${formatPct(pct)}</div>
+            <div class="rep-meta tabular-nums">${diff >= 0 ? '+' : ''}${formatINRCompact(diff)} vs ${prev.year}</div>
+          `}
+        </td>
+        <td class="num"><div class="source-links-cell">${links.join('')}</div></td>
+      </tr>
+    `;
+    }).join('');
+  }
+
+  function renderCompareSuggestions() {
+    const q = state.compareQuery.trim().toLowerCase();
+    const wrap = document.getElementById('compare-suggestions');
+    let matches = [];
+
+    if (q) {
+      for (const d of data) {
+        if (state.compareIds.includes(d.id)) continue;
+        if (matchesSearch(d, state.compareQuery)) matches.push(d);
+      }
+      matches.sort((a, b) => (b.filings.length - a.filings.length) || a.name.localeCompare(b.name));
+      matches = matches.slice(0, 12);
+    } else {
+      for (const id of SUGGESTED_COMPARE_IDS) {
+        if (state.compareIds.includes(id)) continue;
+        const found = data.find(d => d.id === id);
+        if (found) matches.push(found);
+      }
+      if (matches.length < 6) {
+        for (const d of data) {
+          if (matches.length >= 6) break;
+          if (!state.compareIds.includes(d.id) && !matches.includes(d) && d.filings.length >= 3) matches.push(d);
+        }
+      }
+    }
+
+    if (!matches.length) {
+      wrap.innerHTML = `<span class="muted-label">No matching representatives found for "${escapeHtml(state.compareQuery)}".</span>`;
+      return;
+    }
+
+    const prefix = q ? '' : `<span class="muted-label" style="align-self:center;margin-right:4px;">Quick add:</span>`;
+    wrap.innerHTML = prefix + matches.map(d => `
+      <button type="button" class="chip-btn" data-cmp-add="${escapeHtml(d.id)}">
+        + ${escapeHtml(d.name)} <span class="muted">(${escapeHtml(d.state)} · ${d.filings.length}f)</span>
+      </button>
+    `).join('');
+
+    wrap.querySelectorAll('[data-cmp-add]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        toggleCompareId(btn.getAttribute('data-cmp-add'));
+      });
+    });
+  }
+
+  function renderCompare() {
+    const colors = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)'];
+    const selected = state.compareIds.map(id => data.find(d => d.id === id)).filter(Boolean);
+
+    document.getElementById('compare-scale-abs').classList.toggle('active', state.compareScale === 'abs');
+    document.getElementById('compare-scale-idx').classList.toggle('active', state.compareScale === 'idx');
+
+    const picker = document.getElementById('compare-picker');
+    if (selected.length) {
+      picker.innerHTML = selected.map((d, idx) => `
+        <button type="button" class="chip-btn active" data-cmp-id="${escapeHtml(d.id)}" title="Click to remove from comparison">
+          <span class="dot" style="background:${colors[idx]}"></span>
+          ${escapeHtml(d.name)} <span class="muted">(${escapeHtml(d.state)})</span>
+          <span aria-hidden="true" style="margin-left:2px;font-weight:700">×</span>
+        </button>
+      `).join('');
+    } else {
+      picker.innerHTML = `<span class="muted-label">No representatives selected. Use the search box below to add up to 4 MPs or MLAs.</span>`;
+    }
+    picker.querySelectorAll('[data-cmp-id]').forEach(btn => {
+      btn.addEventListener('click', () => toggleCompareId(btn.getAttribute('data-cmp-id')));
+    });
+
+    renderCompareSuggestions();
+
+    const container = document.getElementById('compare-chart-container');
+    const tooltip = document.getElementById('compare-chart-tooltip');
+    if (!selected.length) {
+      container.innerHTML = `<div class="empty-state"><p class="empty-sub">Select at least one representative above.</p></div>`;
+      document.getElementById('compare-table-body').innerHTML = '';
+      return;
+    }
+
+    const W = 760, H = 310;
+    const pad = { top: 24, right: 28, bottom: 40, left: 78 };
+    const plotW = W - pad.left - pad.right, plotH = H - pad.top - pad.bottom;
+    const allYears = selected.flatMap(n => n.filings.map(f => f.year));
+    const minYr = Math.min(...allYears), maxYr = Math.max(...allYears);
+    const yrSpan = maxYr - minYr;
+
+    const series = selected.map((neta, sIdx) => {
+      const sorted = [...neta.filings].sort((a, b) => a.year - b.year);
+      const base = getMetricValue(sorted[0]) || 1;
+      return {
+        neta, color: colors[sIdx], stats: computeStats(neta),
+        pts: sorted.map(f => {
+          const raw = getMetricValue(f);
+          return { year: f.year, raw, yVal: state.compareScale === 'abs' ? raw : ((raw - base) / Math.abs(base)) * 100, filing: f };
+        })
+      };
+    });
+
+    const allY = series.flatMap(s => s.pts.map(p => p.yVal));
+    const minY = Math.min(0, ...allY), maxY = Math.max(...allY) * 1.12 || 1;
+    const ySpan = maxY - minY || 1;
+    const xOf = yr => pad.left + (yrSpan === 0 ? plotW / 2 : ((yr - minYr) / yrSpan) * plotW);
+    const yOf = val => pad.top + plotH - ((val - minY) / ySpan) * plotH;
+
+    let gridSvg = '';
+    for (let i = 0; i <= 4; i++) {
+      const val = minY + (ySpan * i) / 4;
+      const y = yOf(val);
+      const lbl = state.compareScale === 'abs' ? formatINRCompact(val) : `${val >= 0 ? '+' : ''}${Math.round(val)}%`;
+      gridSvg += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="${i === 0 ? '' : '3 4'}" />
+        <text x="${pad.left - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12" class="tabular-nums">${lbl}</text>`;
+    }
+
+    const uniqYears = [...new Set(allYears)].sort((a, b) => a - b);
+    const xTicks = uniqYears.filter((yr, i) => i === 0 || i === uniqYears.length - 1 || yr - uniqYears[i - 1] >= 2);
+    const xAxisSvg = xTicks.map(yr => `<text x="${xOf(yr).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="var(--muted)" font-size="12" class="tabular-nums">${yr}</text>`).join('');
+
+    const linesSvg = series.map((s, sIdx) => {
+      const poly = s.pts.map(p => `${xOf(p.year).toFixed(1)},${yOf(p.yVal).toFixed(1)}`).join(' ');
+      const dots = s.pts.map((p, pIdx) => `<g class="cmp-hit" style="cursor:pointer" data-s="${sIdx}" data-p="${pIdx}">
+        <circle cx="${xOf(p.year).toFixed(1)}" cy="${yOf(p.yVal).toFixed(1)}" r="12" fill="transparent" />
+        <circle cx="${xOf(p.year).toFixed(1)}" cy="${yOf(p.yVal).toFixed(1)}" r="4.5" fill="var(--surface)" stroke="${s.color}" stroke-width="2.5" />
+      </g>`).join('');
+      return `${s.pts.length > 1 ? `<polyline fill="none" stroke="${s.color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />` : ''}${dots}`;
+    }).join('');
+
+    container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="Comparison chart">${gridSvg}${xAxisSvg}${linesSvg}</svg>`;
+
+    container.querySelectorAll('.cmp-hit').forEach(hit => {
+      const show = (e) => {
+        const s = series[Number(hit.getAttribute('data-s'))];
+        const p = s.pts[Number(hit.getAttribute('data-p'))];
+        tooltip.innerHTML = `
+          <div style="font-weight:700;display:flex;align-items:center;gap:6px"><span class="dot" style="background:${s.color}"></span>${escapeHtml(s.neta.name)}</div>
+          <div class="muted">${p.year} · ${escapeHtml(p.filing.election)}</div>
+          <div class="tip-divider tabular-nums">
+            <div class="tip-row"><span>${state.metric === 'net' ? 'Net Worth' : 'Assets'}:</span><strong>${formatINRCompact(p.raw)}</strong></div>
+            <div class="tip-row"><span>vs First Filing:</span><strong>${formatPct(((p.raw - getMetricValue(s.stats.first)) / Math.abs(getMetricValue(s.stats.first) || 1)) * 100)}</strong></div>
+          </div>
+        `;
+        tooltip.classList.remove('hidden');
+        const box = container.parentElement.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        let left = cx - box.left + 12;
+        if (left + 210 > box.width) left = Math.max(8, cx - box.left - 210);
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${Math.max(6, cy - box.top - 12)}px`;
+      };
+      hit.addEventListener('mouseenter', show);
+      hit.addEventListener('mousemove', show);
+      hit.addEventListener('touchstart', show, { passive: true });
+      hit.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+    });
+
+    document.getElementById('compare-table-body').innerHTML = series.map(s => `
+      <tr class="clickable" data-open-cmp="${escapeHtml(s.neta.id)}">
+        <td><span class="dot" style="background:${s.color};margin-right:8px;vertical-align:middle"></span><strong>${escapeHtml(s.neta.name)}</strong> <span class="muted">(${escapeHtml(s.neta.party)})</span></td>
+        <td class="muted">${escapeHtml(s.neta.constituency)}, ${escapeHtml(s.neta.state)}</td>
+        <td class="tabular-nums">${s.neta.firstElectedYear}</td>
+        <td class="num tabular-nums">${formatINRCompact(s.stats.firstVal)} <span class="muted">(${s.stats.first.year})</span></td>
+        <td class="num rep-name tabular-nums">${formatINRCompact(s.stats.latestVal)} <span class="muted">(${s.stats.latest.year})</span></td>
+        <td class="num rep-name tabular-nums ${s.neta.filings.length > 1 ? (s.stats.overallDiff < 0 ? 'neg' : 'pos') : 'muted'}">${s.neta.filings.length > 1 ? formatPct(s.stats.overallPct) : '—'}</td>
+        <td class="num tabular-nums">${s.stats.cagr !== null ? formatPct(s.stats.cagr) : '—'}</td>
+      </tr>
+    `).join('');
+    document.querySelectorAll('[data-open-cmp]').forEach(r => r.addEventListener('click', () => openProfile(r.getAttribute('data-open-cmp'))));
+  }
+
+  function toggleCompareId(id) {
+    const idx = state.compareIds.indexOf(id);
+    if (idx !== -1) state.compareIds.splice(idx, 1);
+    else {
+      if (state.compareIds.length >= 4) state.compareIds.shift();
+      state.compareIds.push(id);
+    }
+    renderAll();
+  }
+
+  function setView(view) {
+    state.view = view;
+    ['directory', 'profile', 'compare'].forEach(v => {
+      document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      document.getElementById(`tab-${v}`).classList.toggle('active', v === view);
+    });
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderAll() {
+    document.getElementById('metric-net').classList.toggle('active', state.metric === 'net');
+    document.getElementById('metric-gross').classList.toggle('active', state.metric === 'gross');
+    document.getElementById('compare-count-badge').textContent = state.compareIds.length;
+    if (state.view === 'directory') renderDirectory();
+    if (state.view === 'profile') renderProfile();
+    if (state.view === 'compare') renderCompare();
+  }
+
+  // Bindings
+  document.getElementById('tab-directory').addEventListener('click', () => setView('directory'));
+  document.getElementById('tab-profile').addEventListener('click', () => setView('profile'));
+  document.getElementById('tab-compare').addEventListener('click', () => setView('compare'));
+  document.getElementById('btn-back-directory').addEventListener('click', () => setView('directory'));
+  document.getElementById('metric-net').addEventListener('click', () => { state.metric = 'net'; renderAll(); });
+  document.getElementById('metric-gross').addEventListener('click', () => { state.metric = 'gross'; renderAll(); });
+
+  const themeBtn = document.getElementById('btn-theme-toggle');
+  themeBtn.addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    themeBtn.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+  });
+
+  document.getElementById('search-input').addEventListener('input', e => { state.filters.search = e.target.value; state.page = 1; renderDirectory(); });
+  document.getElementById('sort-select').addEventListener('change', e => { state.filters.sort = e.target.value; state.page = 1; renderDirectory(); });
+  document.getElementById('filter-house').addEventListener('change', e => { state.filters.house = e.target.value; state.page = 1; renderDirectory(); });
+  document.getElementById('filter-state').addEventListener('change', e => { state.filters.state = e.target.value; state.page = 1; renderDirectory(); });
+  document.getElementById('filter-party').addEventListener('change', e => { state.filters.party = e.target.value; state.page = 1; renderDirectory(); });
+  document.getElementById('filter-trend').addEventListener('change', e => { state.filters.trend = e.target.value; state.page = 1; renderDirectory(); });
+  document.getElementById('btn-toggle-filters').addEventListener('click', () => document.getElementById('secondary-filters').classList.toggle('collapsed'));
+  document.getElementById('btn-reset-filters').addEventListener('click', () => {
+    state.filters = { search: '', house: 'ALL', state: 'ALL', party: 'ALL', trend: 'ALL', sort: 'latest_desc' };
+    state.page = 1;
+    document.getElementById('search-input').value = '';
+    ['filter-house', 'filter-state', 'filter-party', 'filter-trend'].forEach(id => document.getElementById(id).value = 'ALL');
+    document.getElementById('sort-select').value = 'latest_desc';
+    renderDirectory();
+  });
+
+  document.getElementById('btn-page-prev').addEventListener('click', () => {
+    if (state.page > 1) {
+      state.page -= 1;
+      renderDirectory();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+  document.getElementById('btn-page-next').addEventListener('click', () => {
+    state.page += 1;
+    renderDirectory();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  document.getElementById('profile-switcher').addEventListener('change', e => { state.selectedId = e.target.value; renderProfile(); });
+  document.getElementById('btn-toggle-compare-current').addEventListener('click', () => toggleCompareId(state.selectedId));
+  document.getElementById('chart-mode-line').addEventListener('click', () => { state.chartMode = 'line'; renderProfile(); });
+  document.getElementById('chart-mode-delta').addEventListener('click', () => { state.chartMode = 'delta'; renderProfile(); });
+  document.getElementById('toggle-assets-overlay').addEventListener('change', e => { state.showOverlay = e.target.checked; renderProfile(); });
+  document.getElementById('btn-flip-filings').addEventListener('click', () => { state.filingsNewestFirst = !state.filingsNewestFirst; renderProfile(); });
+  document.getElementById('compare-scale-abs').addEventListener('click', () => { state.compareScale = 'abs'; renderCompare(); });
+  document.getElementById('compare-scale-idx').addEventListener('click', () => { state.compareScale = 'idx'; renderCompare(); });
+  document.getElementById('compare-search').addEventListener('input', e => { state.compareQuery = e.target.value; renderCompareSuggestions(); });
+
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'netaworth-affidavits.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  function trackEvent(eventName, params = {}) {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', eventName, params);
+    }
+  }
+
+  if (window.innerWidth <= 600) document.getElementById('secondary-filters').classList.add('collapsed');
+  populateFilters();
+
+  // Support deep links from static SEO pages (/?rep=<id> or /?state=<StateName>)
+  const urlParams = new URLSearchParams(window.location.search);
+  const deepRep = urlParams.get('rep');
+  const deepState = urlParams.get('state');
+  if (deepRep && data.some(d => d.id === deepRep)) {
+    state.selectedId = deepRep;
+    setView('profile');
+    const chosen = data.find(d => d.id === deepRep);
+    if (chosen) trackEvent('view_profile', { rep_name: chosen.name, state: chosen.state, house: chosen.houseLabel });
+  } else {
+    if (deepState) {
+      const stMatch = data.find(d => d.state.toLowerCase() === deepState.trim().toLowerCase());
+      if (stMatch) {
+        state.filters.state = stMatch.state;
+        document.getElementById('filter-state').value = stMatch.state;
+      }
+    }
+    setView('directory');
+  }
+})();

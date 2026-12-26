@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About &amp; Data Methodology — NetaWorth</title>
+  <meta name="description" content="How NetaWorth compiles All-India MP &amp; MLA net worth trajectories from official ECI Form 26 affidavits and ADR reports." />
+  <link rel="stylesheet" href="seo.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="./"><span class="brand-badge">NW</span><span>NetaWorth</span></a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="./">Interactive Directory</a>
+        <a href="states/">All States &amp; UTs</a>
+        <a href="about.html" class="active">About &amp; Sources</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="./">Home</a> <span>/</span> <span>About &amp; Methodology</span></div>
+
+    <article class="card prose">
+      <h1>About NetaWorth &amp; Data Methodology</h1>
+      <p><strong>NetaWorth</strong> is an independent, read-only civic reference tool that brings together declared asset and liability disclosures for sitting <strong>Lok Sabha MPs</strong>, <strong>Rajya Sabha MPs</strong>, and <strong>State &amp; Union Territory MLAs</strong> across all 36 States and Union Territories of India.</p>
+
+      <h2>Official Data Sources</h2>
+      <ul>
+        <li><strong>Election Commission of India (ECI) Form 26 Affidavits:</strong> Every candidate contesting parliamentary or assembly elections in India must file a sworn Form 26 affidavit declaring movable assets, immovable assets, and liabilities (<a href="https://affidavit.eci.gov.in/" target="_blank" rel="noopener noreferrer">affidavit.eci.gov.in</a>).</li>
+        <li><strong>Association for Democratic Reforms (ADR) Official Reports:</strong> Authoritative sitting rosters are compiled from ADR's published public analysis kits on <a href="https://adrindia.org/" target="_blank" rel="noopener noreferrer">adrindia.org</a> — including the <em>Lok Sabha 2024 Winning Candidates Report</em>, <em>Sitting Rajya Sabha MPs (November 2026)</em>, and <em>Sitting MLAs across 28 State Assemblies &amp; 3 UTs (December 2026)</em>.</li>
+        <li><strong>Multi-Election Historical Archives:</strong> Prior election filings (2004–2026) are stitched from public ADR / <a href="https://www.myneta.info/" target="_blank" rel="noopener noreferrer">MyNeta.info</a> election archives so citizens can inspect net worth growth or reduction across election cycles.</li>
+      </ul>
+
+      <h2>How Net Worth Is Calculated</h2>
+      <ul>
+        <li><strong>Net Worth</strong> = <code>Declared Total Assets − Declared Liabilities</code> (in exact Indian Rupees, displayed in Crores/Lakhs for readability).</li>
+        <li><strong>Gross Assets</strong> = Total Movable + Immovable Assets declared for self, spouse, HUF, and dependents as required by Form 26.</li>
+        <li><strong>CAGR (Annualized Rate)</strong> = Compound annual growth rate between a representative's earliest and latest digitized ECI filings (shown only when positive baseline &amp; multi-year filings exist).</li>
+      </ul>
+
+      <h2>Coverage &amp; Known Limitations</h2>
+      <ul>
+        <li><strong>Vacant seats &amp; unavailable affidavits:</strong> A small number of assembly seats (typically ~20 vacant seats and ~19 unreadable/unavailable affidavits per ADR's national report) and nominated Rajya Sabha MPs (who do not contest elections) are not included.</li>
+        <li><strong>Liabilities in summary PDFs:</strong> Where a record comes solely from an ADR summary table that reports Total Assets without a separate Liabilities column (e.g., Rajya Sabha MPs), liabilities are shown as <code>Nil</code> until matched with a full Form 26 breakdown. Every profile links directly to the official source so readers can verify original filings.</li>
+        <li><strong>Self-declared valuations:</strong> Asset valuations are self-declared by candidates at nomination time and may reflect market estimates or purchase prices as entered in their sworn affidavit.</li>
+      </ul>
+
+      <h2>Corrections &amp; Contact</h2>
+      <p>Spotted a clerical mismatch against an official ECI Form 26 affidavit? Send the representative's name, constituency, and official ECI affidavit link to <strong>contact@netaworth.in</strong> <em>(update this email before publishing)</em>. Because the site is strictly read-only, all verified updates are applied through our reproducible data pipeline.</p>
+    </article>
+
+    <footer class="footer">
+      <span>NetaWorth — Read-Only Indian MP &amp; MLA ECI Affidavit Tracker</span>
+      <div class="footer-links">
+        <a href="./">Directory</a>
+        <a href="states/">All States &amp; UTs</a>
+        <a href="about.html">About &amp; Sources</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

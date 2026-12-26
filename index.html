@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetaWorth — All-India MP &amp; MLA Net Worth &amp; ECI Affidavit Tracker</title>
+  <meta name="description" content="Explore declared ECI Form 26 net worth, constituency details, first elected year, multi-election filings, and wealth growth graphs for all 4,857 sitting Indian MPs and MLAs." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="NetaWorth — All-India MP &amp; MLA Net Worth Tracker" />
+  <meta property="og:description" content="4,857 sitting Lok Sabha MPs, Rajya Sabha MPs, and State/UT MLAs with ECI Form 26 declared assets, liabilities, and multi-election wealth trajectories." />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Optional Google Analytics 4 (uncomment & replace G-XXXXXXXXXX with your Measurement ID):
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+  -->
+  <!-- Optional Google AdSense (uncomment & replace ca-pub-XXXXXXXXXXXXXXXX once approved):
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  -->
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Site Header -->
+    <header class="site-header">
+      <div class="brand-block">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">₹</div>
+          <h1 class="brand-title">NetaWorth</h1>
+          <span class="edition-tag">ECI Form 26 Ledger</span>
+        </div>
+        <p class="brand-subtitle">
+          Declared net worth, constituency details, multi-election affidavit filings, and growth trajectories of Indian MPs &amp; MLAs.
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <div class="segmented-control" role="group" aria-label="Metric mode">
+          <button id="metric-net" type="button" class="seg-btn active">Net Worth</button>
+          <button id="metric-gross" type="button" class="seg-btn">Gross Assets</button>
+        </div>
+        <button id="btn-theme-toggle" type="button" class="btn-secondary" aria-label="Toggle color theme">Dark Mode</button>
+      </div>
+    </header>
+
+    <!-- Primary Navigation -->
+    <nav class="main-nav" aria-label="Primary navigation">
+      <div class="nav-tabs">
+        <button id="tab-directory" type="button" class="nav-tab active">MP / MLA Directory</button>
+        <button id="tab-profile" type="button" class="nav-tab">Profile &amp; All Filings</button>
+        <button id="tab-compare" type="button" class="nav-tab">
+          Compare Growth <span id="compare-count-badge" class="count-pill">3</span>
+        </button>
+      </div>
+      <div id="dataset-meta" class="dataset-meta">Loading ECI profiles...</div>
+    </nav>
+
+    <main>
+      <!-- VIEW 1: DIRECTORY -->
+      <section id="view-directory" class="view-section">
+        <div id="kpi-strip" class="kpi-grid"></div>
+
+        <div class="panel toolbar-panel">
+          <div class="toolbar-primary">
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="9" cy="9" r="6"></circle>
+                <path d="M13.5 13.5L17 17" stroke-linecap="round"></path>
+              </svg>
+              <input id="search-input" type="search" class="text-input search-input" placeholder="Search by MP/MLA name, constituency, state, or party..." />
+            </div>
+            <div class="toolbar-sort-row">
+              <select id="sort-select" aria-label="Sort representatives" class="select-input">
+                <option value="latest_desc">Sort: Highest Last Filed</option>
+                <option value="latest_asc">Sort: Lowest Last Filed</option>
+                <option value="growth_desc">Sort: Highest Overall Growth %</option>
+                <option value="last_change_asc">Sort: Biggest Recent Dip</option>
+                <option value="first_year_asc">Sort: Earliest Elected Year</option>
+                <option value="filings_desc">Sort: Most Filings</option>
+              </select>
+              <button id="btn-toggle-filters" type="button" class="btn-secondary mobile-only">Filters</button>
+            </div>
+          </div>
+
+          <div id="secondary-filters" class="toolbar-secondary">
+            <select id="filter-house" aria-label="Filter by house" class="select-input compact">
+              <option value="ALL">All Houses (MP &amp; MLA)</option>
+              <option value="MP">All MPs (Lok Sabha &amp; Rajya Sabha)</option>
+              <option value="MP_LS">MP — Lok Sabha</option>
+              <option value="MP_RS">MP — Rajya Sabha</option>
+              <option value="MLA">MLA — State Assemblies</option>
+            </select>
+            <select id="filter-state" aria-label="Filter by state" class="select-input compact">
+              <option value="ALL">All States</option>
+            </select>
+            <select id="filter-party" aria-label="Filter by party" class="select-input compact">
+              <option value="ALL">All Parties</option>
+            </select>
+            <select id="filter-trend" aria-label="Filter by trend" class="select-input compact">
+              <option value="ALL">All Filing Histories</option>
+              <option value="MULTI">Multi-Filing Only (2+)</option>
+              <option value="GREW">Net Worth Grew</option>
+              <option value="REDUCED">Had Filing Reduction</option>
+              <option value="DEBT_FREE">Zero Liabilities (Latest)</option>
+            </select>
+            <button id="btn-reset-filters" type="button" class="link-btn">Reset filters</button>
+          </div>
+        </div>
+
+        <div class="list-meta-row">
+          <span id="results-count">Showing representatives</span>
+          <span>Click any representative to inspect all filings &amp; wealth trajectory</span>
+        </div>
+
+        <div class="panel table-panel desktop-only">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Representative</th>
+                  <th>Constituency &amp; House</th>
+                  <th>First Elected</th>
+                  <th class="num" id="col-metric-header">Last Filed Net Worth</th>
+                  <th class="num">Overall Change</th>
+                  <th class="center">Trajectory</th>
+                  <th class="num">Action</th>
+                </tr>
+              </thead>
+              <tbody id="directory-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="directory-card-list" class="card-grid mobile-grid"></div>
+
+        <div id="pagination-bar" class="pagination-bar hidden">
+          <span id="pagination-info" class="muted-label"></span>
+          <div class="pagination-actions">
+            <button id="btn-page-prev" type="button" class="btn-secondary">← Previous</button>
+            <span id="pagination-page" class="page-indicator tabular-nums">Page 1 of 1</span>
+            <button id="btn-page-next" type="button" class="btn-secondary">Next →</button>
+          </div>
+        </div>
+
+        <div id="directory-empty" class="panel empty-state hidden">
+          <p class="empty-title">No representatives match your current filters.</p>
+          <p class="empty-sub">Try clearing your search term or resetting state and party filters.</p>
+        </div>
+      </section>
+
+      <!-- VIEW 2: PROFILE & ALL FILINGS -->
+      <section id="view-profile" class="view-section hidden">
+        <div class="profile-topbar">
+          <button id="btn-back-directory" type="button" class="link-btn">← Back to Directory</button>
+          <div class="profile-switcher-wrap">
+            <label for="profile-switcher" class="muted-label">Switch:</label>
+            <select id="profile-switcher" class="select-input compact"></select>
+            <button id="btn-toggle-compare-current" type="button" class="btn-secondary"></button>
+          </div>
+        </div>
+
+        <div id="profile-hero" class="panel profile-hero"></div>
+
+        <div class="panel chart-panel">
+          <div class="panel-header-row">
+            <div>
+              <h2 class="section-heading" id="chart-title">Net Worth Trajectory Across Filings</h2>
+              <p class="section-sub">Hover or tap any filing point to inspect exact rupee figures and election-to-election changes.</p>
+            </div>
+            <div class="chart-controls">
+              <div class="segmented-control" role="group" aria-label="Chart mode">
+                <button id="chart-mode-line" type="button" class="seg-btn active">Trajectory</button>
+                <button id="chart-mode-delta" type="button" class="seg-btn">Growth / Reduction %</button>
+              </div>
+              <label id="overlay-toggle-wrap" class="checkbox-label">
+                <input id="toggle-assets-overlay" type="checkbox" checked />
+                <span>Show Assets &amp; Liabilities</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="chart-stage">
+            <div id="profile-chart-container" class="chart-scroll"></div>
+            <div id="profile-chart-tooltip" class="chart-tooltip hidden"></div>
+          </div>
+
+          <div id="chart-legend" class="chart-legend"></div>
+        </div>
+
+        <div class="panel table-panel">
+          <div class="table-header-bar">
+            <div>
+              <h2 class="section-heading">All Affidavit Filings</h2>
+              <p class="section-sub">Chronological ledger of declared assets, liabilities, net worth, filing-to-filing changes, and direct Form 26 / ECI portal links.</p>
+            </div>
+            <button id="btn-flip-filings" type="button" class="btn-secondary">Order: Newest First</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Year &amp; Election</th>
+                  <th>Constituency &amp; Role</th>
+                  <th class="num">Declared Assets</th>
+                  <th class="num">Liabilities</th>
+                  <th class="num">Net Worth</th>
+                  <th class="num">Change vs Prev.</th>
+                  <th class="num">Source / ECI</th>
+                </tr>
+              </thead>
+              <tbody id="filings-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: COMPARE -->
+      <section id="view-compare" class="view-section hidden">
+        <div class="panel compare-panel">
+          <div class="panel-header-row">
+            <div>
+              <h2 class="section-heading">Compare Net Worth Trajectories</h2>
+              <p class="section-sub">Select up to 4 MPs or MLAs to compare their filing growth side-by-side.</p>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Comparison scale">
+              <button id="compare-scale-abs" type="button" class="seg-btn">Absolute (₹ Cr)</button>
+              <button id="compare-scale-idx" type="button" class="seg-btn active">Growth % (Indexed)</button>
+            </div>
+          </div>
+
+          <div class="compare-selector-box">
+            <div id="compare-picker" class="chip-wrap"></div>
+            <div class="compare-search-wrap">
+              <input id="compare-search" type="search" class="text-input" placeholder="Search any MP/MLA across all 36 States &amp; UTs to add (up to 4)..." />
+              <div id="compare-suggestions" class="chip-wrap compare-suggestions"></div>
+            </div>
+          </div>
+
+          <div class="chart-stage">
+            <div id="compare-chart-container" class="chart-scroll"></div>
+            <div id="compare-chart-tooltip" class="chart-tooltip hidden"></div>
+          </div>
+
+          <div class="table-scroll compare-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Representative</th>
+                  <th>Constituency</th>
+                  <th>First MP/MLA</th>
+                  <th class="num">Earliest Filing</th>
+                  <th class="num">Last Filed</th>
+                  <th class="num">Overall Change</th>
+                  <th class="num">CAGR</th>
+                </tr>
+              </thead>
+              <tbody id="compare-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Source: Public ECI Form 26 Election Affidavits via ADR / MyNeta.info (all 28 States &amp; 8 Union Territories covered). Net Worth = Declared Assets − Liabilities.</p>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;">
+        <a href="states/" class="link-btn">All States &amp; UTs</a>
+        <a href="about.html" class="link-btn">About &amp; Sources</a>
+        <a href="privacy.html" class="link-btn">Privacy Policy</a>
+        <a href="disclaimer.html" class="link-btn">Disclaimer</a>
+        <button id="btn-export-json" type="button" class="link-btn">Export Dataset (JSON)</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

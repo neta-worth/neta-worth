@@ -1,0 +1,53 @@
+name: Build SEO Pages & Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate 4,857+ static SEO pages & XML sitemaps
+        env:
+          BASE_URL: ${{ vars.BASE_URL || 'https://neta-worth.github.io/neta-worth' }}
+          GA_ID: ${{ vars.GA_ID || '' }}
+          ADSENSE_ID: ${{ vars.ADSENSE_ID || '' }}
+        run: |
+          python3 scripts/build_seo_pages.py \
+            --base-url "$BASE_URL" \
+            --ga-id "$GA_ID" \
+            --adsense-id "$ADSENSE_ID"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

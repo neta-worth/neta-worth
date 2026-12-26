@@ -1,0 +1,18 @@
+# Python bytecode & local caches
+__pycache__/
+*.pyc
+.pytest_cache/
+scripts/adr_cache/
+
+# Generated static SEO pages & sitemaps (rebuilt in ~5s by CI / Cloudflare Pages via scripts/build_seo_pages.py)
+rep/
+state/
+states/
+sitemap*.xml
+robots.txt
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
