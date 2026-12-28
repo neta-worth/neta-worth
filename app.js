@@ -45,6 +45,8 @@
     compareQuery: '',
     page: 1,
     pageSize: 50,
+    bucketSize: 50000000,
+    activeBucketKey: null,
     filters: { search: '', house: 'ALL', state: 'ALL', party: 'ALL', trend: 'ALL', sort: 'latest_desc' }
   };
 
@@ -314,9 +316,308 @@
     `).join('');
   }
 
+  function formatBucketNum(n) {
+    if (Math.abs(n - Math.round(n)) < 1e-6) return String(Math.round(n));
+    return Number(n.toFixed(2)).toString();
+  }
+
+  function formatBucketAmount(val) {
+    if (val === 0) return '₹0';
+    const sign = val < 0 ? '-' : '';
+    const abs = Math.abs(val);
+    if (abs >= 1e7) return `${sign}₹${formatBucketNum(abs / 1e7)} Cr`;
+    if (abs >= 1e5) return `${sign}₹${formatBucketNum(abs / 1e5)} L`;
+    if (abs >= 1e3) return `${sign}₹${formatBucketNum(abs / 1e3)} K`;
+    return `${sign}₹${Math.round(abs)}`;
+  }
+
+  function formatShortBound(val) {
+    if (val === 0) return '0';
+    if (val >= 1e7) return `${formatBucketNum(val / 1e7)}C`;
+    if (val >= 1e5) return `${formatBucketNum(val / 1e5)}L`;
+    return `${Math.round(val)}`;
+  }
+
+  function describeSelection() {
+    const parts = [];
+    const houseNames = {
+      ALL: 'All Houses',
+      MP: 'All MPs',
+      MP_LS: 'Lok Sabha MPs',
+      MP_RS: 'Rajya Sabha MPs',
+      MLA: 'State MLAs'
+    };
+    parts.push(houseNames[state.filters.house] || 'All Houses');
+    if (state.filters.state !== 'ALL') parts.push(state.filters.state);
+    if (state.filters.party !== 'ALL') parts.push(state.filters.party);
+    const trendNames = {
+      MULTI: 'Multi-Filing (2+)',
+      GREW: 'Net Worth Grew',
+      REDUCED: 'Had Reduction',
+      DEBT_FREE: 'Zero Liabilities'
+    };
+    if (state.filters.trend !== 'ALL' && trendNames[state.filters.trend]) parts.push(trendNames[state.filters.trend]);
+    if (state.filters.search.trim()) parts.push(`Search: "${state.filters.search.trim()}"`);
+    return parts.join(' · ');
+  }
+
+  function niceCountMax(maxCount) {
+    if (maxCount <= 4) return Math.max(1, maxCount);
+    const rawStep = maxCount / 4;
+    const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+    const norm = rawStep / mag;
+    let niceStep;
+    if (norm <= 1) niceStep = 1 * mag;
+    else if (norm <= 2) niceStep = 2 * mag;
+    else if (norm <= 2.5) niceStep = 2.5 * mag;
+    else if (norm <= 5) niceStep = 5 * mag;
+    else niceStep = 10 * mag;
+    return Math.ceil(maxCount / niceStep) * niceStep;
+  }
+
+  function buildHistogramBins(items, bucketSize, maxMainBins = 12) {
+    const B = Math.max(1e5, Number(bucketSize) || 5e7);
+    const isCrMode = B >= 1e7;
+    const negItems = [];
+    const posItems = [];
+
+    for (const item of items) {
+      if (item.stats.latestVal < 0) negItems.push(item);
+      else posItems.push(item);
+    }
+
+    const bins = [];
+    if (negItems.length > 0) {
+      bins.push({
+        key: 'neg',
+        isNeg: true,
+        isOverflow: false,
+        min: -Infinity,
+        max: 0,
+        tick: '<0',
+        rangeLabel: 'Negative (< ₹0)',
+        items: negItems,
+        count: negItems.length
+      });
+    }
+
+    let hasOverflow = false;
+    let cap = B;
+    if (posItems.length > 0) {
+      let maxPos = 0;
+      for (const item of posItems) {
+        if (item.stats.latestVal > maxPos) maxPos = item.stats.latestVal;
+      }
+      const neededBins = Math.max(1, Math.floor(maxPos / B) + 1);
+      const mainBinCount = Math.min(maxMainBins, neededBins);
+      cap = mainBinCount * B;
+      hasOverflow = neededBins > maxMainBins;
+
+      const mainGroups = Array.from({ length: mainBinCount }, () => []);
+      const overGroup = [];
+      for (const item of posItems) {
+        const v = item.stats.latestVal;
+        if (hasOverflow && v >= cap) {
+          overGroup.push(item);
+        } else {
+          const idx = Math.min(mainBinCount - 1, Math.floor(v / B));
+          mainGroups[idx].push(item);
+        }
+      }
+
+      for (let i = 0; i < mainBinCount; i++) {
+        const lo = i * B;
+        const hi = (i + 1) * B;
+        const tick = isCrMode
+          ? `${formatBucketNum(lo / 1e7)}–${formatBucketNum(hi / 1e7)}`
+          : `${formatShortBound(lo)}–${formatShortBound(hi)}`;
+        bins.push({
+          key: `b_${i}`,
+          isNeg: false,
+          isOverflow: false,
+          min: lo,
+          max: hi,
+          tick,
+          rangeLabel: `${formatBucketAmount(lo)} – ${formatBucketAmount(hi)}`,
+          items: mainGroups[i],
+          count: mainGroups[i].length
+        });
+      }
+
+      if (hasOverflow && overGroup.length > 0) {
+        const tick = isCrMode
+          ? `${formatBucketNum(cap / 1e7)}+`
+          : `${formatShortBound(cap)}+`;
+        bins.push({
+          key: 'over',
+          isNeg: false,
+          isOverflow: true,
+          min: cap,
+          max: Infinity,
+          tick,
+          rangeLabel: `${formatBucketAmount(cap)} & above`,
+          items: overGroup,
+          count: overGroup.length
+        });
+      }
+    }
+
+    return { bins, isCrMode, cap, hasOverflow, hasNeg: negItems.length > 0, bucketSize: B };
+  }
+
+  function renderDistribution(items) {
+    const metricLabel = state.metric === 'net' ? 'Net Worth' : 'Gross Assets';
+    const titleEl = document.getElementById('dist-title');
+    const subEl = document.getElementById('dist-subtitle');
+    const container = document.getElementById('dist-chart-container');
+    const tooltip = document.getElementById('dist-chart-tooltip');
+    const legendEl = document.getElementById('dist-legend');
+    const clearBtn = document.getElementById('btn-clear-bucket');
+
+    titleEl.textContent = `${metricLabel} Distribution`;
+    tooltip.classList.add('hidden');
+
+    if (!items.length) {
+      state.activeBucketKey = null;
+      clearBtn.classList.add('hidden');
+      subEl.textContent = `${describeSelection()} · 0 matching representatives`;
+      container.innerHTML = `<div class="dist-empty">No representatives in the current selection to plot.</div>`;
+      legendEl.innerHTML = '';
+      return { activeBucket: null };
+    }
+
+    const hist = buildHistogramBins(items, state.bucketSize, 12);
+    const { bins, isCrMode, hasOverflow, hasNeg, bucketSize } = hist;
+    const activeBucket = state.activeBucketKey ? (bins.find(b => b.key === state.activeBucketKey) || null) : null;
+    if (!activeBucket) state.activeBucketKey = null;
+    clearBtn.classList.toggle('hidden', !activeBucket);
+
+    const vals = items.map(i => i.stats.latestVal).sort((a, b) => a - b);
+    const medianVal = vals.length % 2
+      ? vals[(vals.length - 1) / 2]
+      : (vals[vals.length / 2 - 1] + vals[vals.length / 2]) / 2;
+
+    subEl.textContent = `${describeSelection()} · ${items.length.toLocaleString('en-IN')} reps · Bucket: ${formatBucketAmount(bucketSize)} · Median: ${formatINRCompact(medianVal)}`;
+
+    const maxCount = Math.max(1, ...bins.map(b => b.count));
+    const yMax = niceCountMax(maxCount);
+
+    const W = 880;
+    const H = 228;
+    const padL = 52;
+    const padR = 20;
+    const padT = 26;
+    const padB = 42;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const slotW = plotW / bins.length;
+    const barW = Math.min(54, Math.max(16, slotW * 0.72));
+    const yToPx = c => padT + plotH - (c / yMax) * plotH;
+
+    let gridSvg = '';
+    const ticks = 4;
+    for (let t = 0; t <= ticks; t++) {
+      const cVal = Math.round((yMax / ticks) * t);
+      const y = yToPx(cVal);
+      gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="${t === 0 ? 'none' : '3 3'}" />`;
+      gridSvg += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12" class="tabular-nums">${cVal.toLocaleString('en-IN')}</text>`;
+    }
+
+    let barsSvg = '';
+    bins.forEach((bin, idx) => {
+      const cx = padL + idx * slotW + slotW / 2;
+      const x = cx - barW / 2;
+      const y = bin.count > 0 ? Math.min(padT + plotH - 2, yToPx(bin.count)) : (padT + plotH);
+      const h = Math.max(0, (padT + plotH) - y);
+      const fill = bin.isNeg ? 'var(--error)' : (bin.isOverflow ? 'var(--chart-3)' : 'var(--chart-1)');
+      const isSelected = activeBucket && activeBucket.key === bin.key;
+      const opacity = activeBucket ? (isSelected ? 1 : 0.34) : 0.92;
+      const strokeAttr = isSelected ? `stroke="var(--fg)" stroke-width="2"` : '';
+      const countText = bin.count > 0 ? bin.count.toLocaleString('en-IN') : '0';
+      const labelY = Math.max(14, y - 6);
+
+      barsSvg += `
+        <g class="dist-bar-group" data-bin-idx="${idx}" role="button" tabindex="0" aria-label="${escapeHtml(bin.rangeLabel)}: ${bin.count} representatives">
+          <rect x="${(padL + idx * slotW).toFixed(1)}" y="${padT}" width="${slotW.toFixed(1)}" height="${plotH + padB - 6}" fill="transparent" />
+          <rect class="dist-bar-rect" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${fill}" fill-opacity="${opacity}" ${strokeAttr} />
+          <text x="${cx.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" fill="${isSelected ? 'var(--fg)' : 'var(--muted)'}" font-size="12" font-weight="${isSelected ? '700' : '600'}" class="tabular-nums">${countText}</text>
+          <text x="${cx.toFixed(1)}" y="${(H - 18).toFixed(1)}" text-anchor="middle" fill="${isSelected ? 'var(--fg)' : 'var(--muted)'}" font-size="12" font-weight="${isSelected ? '700' : '400'}" class="tabular-nums">${escapeHtml(bin.tick)}</text>
+        </g>`;
+    });
+
+    const axisUnit = isCrMode ? 'Bucket range (₹ Crores)' : 'Bucket range (₹ Lakhs / Crores)';
+    container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="${escapeHtml(metricLabel)} distribution histogram">
+      ${gridSvg}
+      ${barsSvg}
+      <text x="${W - padR}" y="${H - 2}" text-anchor="end" fill="var(--muted)" font-size="12">${axisUnit}</text>
+    </svg>`;
+
+    const legendItems = [
+      `<span><span class="legend-swatch" style="background:var(--chart-1)"></span>Uniform ${formatBucketAmount(bucketSize)} buckets</span>`
+    ];
+    if (hasOverflow) {
+      legendItems.push(`<span><span class="legend-swatch" style="background:var(--chart-3)"></span>Top tail bucket (${formatBucketAmount(hist.cap)}+)</span>`);
+    }
+    if (hasNeg) {
+      legendItems.push(`<span><span class="legend-swatch" style="background:var(--error)"></span>Negative ${metricLabel.toLowerCase()} (&lt; ₹0)</span>`);
+    }
+
+    const rightHint = activeBucket
+      ? `<span class="dist-active-pill">Filtered: ${escapeHtml(activeBucket.rangeLabel)} (${activeBucket.count.toLocaleString('en-IN')})</span>`
+      : `<span>Click any bar to filter the table below</span>`;
+
+    legendEl.innerHTML = `<div class="legend-items">${legendItems.join('')}</div>${rightHint}`;
+
+    container.querySelectorAll('[data-bin-idx]').forEach(el => {
+      const idx = Number(el.getAttribute('data-bin-idx'));
+      const bin = bins[idx];
+      const showTip = () => {
+        const share = items.length ? ((bin.count / items.length) * 100).toFixed(1) : '0.0';
+        const sumVal = bin.items.reduce((s, it) => s + it.stats.latestVal, 0);
+        const containsMedian = (bin.isNeg && medianVal < 0) || (!bin.isNeg && medianVal >= bin.min && medianVal < bin.max);
+        const samples = bin.items.slice(0, 2).map(it =>
+          `${escapeHtml(it.neta.name)} (${escapeHtml(it.neta.party)}, ${formatINRCompact(it.stats.latestVal)})`
+        );
+        tooltip.innerHTML = `
+          <div><strong>${escapeHtml(bin.rangeLabel)}</strong>${containsMedian ? ' <span class="latest-pill">Median</span>' : ''}</div>
+          <div class="tip-row"><span class="muted">Representatives</span><strong class="tabular-nums">${bin.count.toLocaleString('en-IN')} (${share}%)</strong></div>
+          <div class="tip-row"><span class="muted">Combined ${metricLabel}</span><span class="tabular-nums">${formatINRCompact(sumVal)}</span></div>
+          ${samples.length ? `<div class="tip-divider muted">${samples.join('<br/>')}</div>` : ''}
+          <div class="tip-divider muted">${activeBucket && activeBucket.key === bin.key ? 'Click bar again to clear filter' : 'Click bar to filter directory below'}</div>`;
+        tooltip.classList.remove('hidden');
+        const cx = padL + idx * slotW + slotW / 2;
+        const leftPct = Math.min(72, Math.max(2, (cx / W) * 100 - 12));
+        tooltip.style.left = `${leftPct}%`;
+        tooltip.style.top = '8px';
+      };
+
+      const toggleBin = () => {
+        if (bin.count === 0) return;
+        state.activeBucketKey = state.activeBucketKey === bin.key ? null : bin.key;
+        state.page = 1;
+        renderDirectory();
+      };
+
+      el.addEventListener('mouseenter', showTip);
+      el.addEventListener('touchstart', showTip, { passive: true });
+      el.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+      el.addEventListener('click', toggleBin);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleBin();
+        }
+      });
+    });
+
+    return { activeBucket };
+  }
+
   function renderDirectory() {
     const items = getFilteredList();
     renderKPIs(items);
+    const { activeBucket } = renderDistribution(items);
+    const displayItems = activeBucket ? activeBucket.items : items;
     document.getElementById('col-metric-header').textContent = state.metric === 'net' ? 'Last Filed Net Worth' : 'Last Filed Gross Assets';
 
     const tbody = document.getElementById('directory-table-body');
@@ -324,7 +625,7 @@
     const empty = document.getElementById('directory-empty');
     const paginationBar = document.getElementById('pagination-bar');
 
-    if (!items.length) {
+    if (!displayItems.length) {
       document.getElementById('results-count').textContent = `Showing 0 of ${data.length.toLocaleString('en-IN')} representatives`;
       tbody.innerHTML = '';
       cards.innerHTML = '';
@@ -334,19 +635,20 @@
     }
     empty.classList.add('hidden');
 
-    const totalPages = Math.max(1, Math.ceil(items.length / state.pageSize));
+    const totalPages = Math.max(1, Math.ceil(displayItems.length / state.pageSize));
     state.page = Math.min(Math.max(1, state.page), totalPages);
     const startIdx = (state.page - 1) * state.pageSize;
-    const endIdx = Math.min(startIdx + state.pageSize, items.length);
-    const pageItems = items.slice(startIdx, endIdx);
+    const endIdx = Math.min(startIdx + state.pageSize, displayItems.length);
+    const pageItems = displayItems.slice(startIdx, endIdx);
 
+    const bucketSuffix = activeBucket ? ` in bucket ${activeBucket.rangeLabel}` : '';
     document.getElementById('results-count').textContent =
-      `Showing ${(startIdx + 1).toLocaleString('en-IN')}–${endIdx.toLocaleString('en-IN')} of ${items.length.toLocaleString('en-IN')} matching (${data.length.toLocaleString('en-IN')} total)`;
+      `Showing ${(startIdx + 1).toLocaleString('en-IN')}–${endIdx.toLocaleString('en-IN')} of ${displayItems.length.toLocaleString('en-IN')} matching${bucketSuffix} (${data.length.toLocaleString('en-IN')} total)`;
 
-    if (items.length > state.pageSize) {
+    if (displayItems.length > state.pageSize) {
       paginationBar.classList.remove('hidden');
       document.getElementById('pagination-info').textContent =
-        `Showing ${(startIdx + 1).toLocaleString('en-IN')}–${endIdx.toLocaleString('en-IN')} of ${items.length.toLocaleString('en-IN')} representatives`;
+        `Showing ${(startIdx + 1).toLocaleString('en-IN')}–${endIdx.toLocaleString('en-IN')} of ${displayItems.length.toLocaleString('en-IN')} representatives`;
       document.getElementById('pagination-page').textContent = `Page ${state.page} of ${totalPages}`;
       document.getElementById('btn-page-prev').disabled = state.page <= 1;
       document.getElementById('btn-page-next').disabled = state.page >= totalPages;
@@ -1008,8 +1310,8 @@
   document.getElementById('tab-profile').addEventListener('click', () => setView('profile'));
   document.getElementById('tab-compare').addEventListener('click', () => setView('compare'));
   document.getElementById('btn-back-directory').addEventListener('click', () => setView('directory'));
-  document.getElementById('metric-net').addEventListener('click', () => { state.metric = 'net'; renderAll(); });
-  document.getElementById('metric-gross').addEventListener('click', () => { state.metric = 'gross'; renderAll(); });
+  document.getElementById('metric-net').addEventListener('click', () => { state.metric = 'net'; state.activeBucketKey = null; state.page = 1; renderAll(); });
+  document.getElementById('metric-gross').addEventListener('click', () => { state.metric = 'gross'; state.activeBucketKey = null; state.page = 1; renderAll(); });
 
   const themeBtn = document.getElementById('btn-theme-toggle');
   themeBtn.addEventListener('click', () => {
@@ -1018,19 +1320,52 @@
     themeBtn.textContent = isDark ? 'Dark Mode' : 'Light Mode';
   });
 
-  document.getElementById('search-input').addEventListener('input', e => { state.filters.search = e.target.value; state.page = 1; renderDirectory(); });
+  document.getElementById('search-input').addEventListener('input', e => { state.filters.search = e.target.value; state.activeBucketKey = null; state.page = 1; renderDirectory(); });
   document.getElementById('sort-select').addEventListener('change', e => { state.filters.sort = e.target.value; state.page = 1; renderDirectory(); });
-  document.getElementById('filter-house').addEventListener('change', e => { state.filters.house = e.target.value; state.page = 1; renderDirectory(); });
-  document.getElementById('filter-state').addEventListener('change', e => { state.filters.state = e.target.value; state.page = 1; renderDirectory(); });
-  document.getElementById('filter-party').addEventListener('change', e => { state.filters.party = e.target.value; state.page = 1; renderDirectory(); });
-  document.getElementById('filter-trend').addEventListener('change', e => { state.filters.trend = e.target.value; state.page = 1; renderDirectory(); });
+  document.getElementById('filter-house').addEventListener('change', e => { state.filters.house = e.target.value; state.activeBucketKey = null; state.page = 1; renderDirectory(); });
+  document.getElementById('filter-state').addEventListener('change', e => { state.filters.state = e.target.value; state.activeBucketKey = null; state.page = 1; renderDirectory(); });
+  document.getElementById('filter-party').addEventListener('change', e => { state.filters.party = e.target.value; state.activeBucketKey = null; state.page = 1; renderDirectory(); });
+  document.getElementById('filter-trend').addEventListener('change', e => { state.filters.trend = e.target.value; state.activeBucketKey = null; state.page = 1; renderDirectory(); });
   document.getElementById('btn-toggle-filters').addEventListener('click', () => document.getElementById('secondary-filters').classList.toggle('collapsed'));
   document.getElementById('btn-reset-filters').addEventListener('click', () => {
     state.filters = { search: '', house: 'ALL', state: 'ALL', party: 'ALL', trend: 'ALL', sort: 'latest_desc' };
+    state.activeBucketKey = null;
     state.page = 1;
     document.getElementById('search-input').value = '';
     ['filter-house', 'filter-state', 'filter-party', 'filter-trend'].forEach(id => document.getElementById(id).value = 'ALL');
     document.getElementById('sort-select').value = 'latest_desc';
+    renderDirectory();
+  });
+
+  const bucketSelectEl = document.getElementById('dist-bucket-select');
+  const customWrapEl = document.getElementById('dist-custom-wrap');
+  const customInputEl = document.getElementById('dist-bucket-custom');
+  bucketSelectEl.addEventListener('change', e => {
+    if (e.target.value === 'custom') {
+      customWrapEl.classList.remove('hidden');
+      const cr = Math.max(0.1, Number(customInputEl.value) || 5);
+      state.bucketSize = Math.round(cr * 1e7);
+      customInputEl.focus();
+    } else {
+      customWrapEl.classList.add('hidden');
+      state.bucketSize = Number(e.target.value) || 50000000;
+      customInputEl.value = formatBucketNum(state.bucketSize / 1e7);
+    }
+    state.activeBucketKey = null;
+    state.page = 1;
+    renderDirectory();
+  });
+  customInputEl.addEventListener('input', e => {
+    const cr = Number(e.target.value);
+    if (!isFinite(cr) || cr < 0.05) return;
+    state.bucketSize = Math.round(cr * 1e7);
+    state.activeBucketKey = null;
+    state.page = 1;
+    renderDirectory();
+  });
+  document.getElementById('btn-clear-bucket').addEventListener('click', () => {
+    state.activeBucketKey = null;
+    state.page = 1;
     renderDirectory();
   });
 

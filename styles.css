@@ -515,6 +515,27 @@ body {
 .legend-items { display: flex; flex-wrap: wrap; gap: 14px; }
 .legend-swatch { display: inline-block; width: 12px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
 
+/* Front-page Distribution Histogram */
+.dist-panel { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.dist-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dist-custom-wrap { display: inline-flex; align-items: center; gap: 5px; }
+.compact-num { width: 78px; padding: 6px 8px; font-size: 12px; }
+.dist-bar-group { cursor: pointer; }
+.dist-bar-group .dist-bar-rect { transition: opacity 0.14s ease, filter 0.14s ease; }
+.dist-bar-group:hover .dist-bar-rect { filter: brightness(1.08); }
+.dist-empty { padding: 28px 16px; text-align: center; font-size: 13px; color: var(--muted); }
+.dist-active-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--secondary-fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .latest-pill {
   font-size: 12px;
   padding: 1px 6px;

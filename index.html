@@ -105,6 +105,42 @@
           </div>
         </div>
 
+        <div id="distribution-panel" class="panel dist-panel">
+          <div class="panel-header-row">
+            <div>
+              <h2 id="dist-title" class="section-heading">Net Worth Distribution</h2>
+              <p id="dist-subtitle" class="section-sub">Histogram across current selection</p>
+            </div>
+            <div class="dist-controls">
+              <label for="dist-bucket-select" class="muted-label">Bucket size:</label>
+              <select id="dist-bucket-select" aria-label="Histogram bucket size" class="select-input compact">
+                <option value="2500000">₹25 Lakh</option>
+                <option value="5000000">₹50 Lakh</option>
+                <option value="10000000">₹1 Cr</option>
+                <option value="20000000">₹2 Cr</option>
+                <option value="50000000" selected>₹5 Cr (Default)</option>
+                <option value="100000000">₹10 Cr</option>
+                <option value="250000000">₹25 Cr</option>
+                <option value="500000000">₹50 Cr</option>
+                <option value="1000000000">₹100 Cr</option>
+                <option value="custom">Custom (₹ Cr)…</option>
+              </select>
+              <div id="dist-custom-wrap" class="dist-custom-wrap hidden">
+                <input id="dist-bucket-custom" type="number" min="0.1" max="1000" step="0.5" value="5" aria-label="Custom bucket size in Crores" class="text-input compact-num tabular-nums" />
+                <span class="muted-label">Cr</span>
+              </div>
+              <button id="btn-clear-bucket" type="button" class="link-btn hidden">Clear bar filter</button>
+            </div>
+          </div>
+
+          <div class="chart-stage">
+            <div id="dist-chart-container" class="chart-scroll"></div>
+            <div id="dist-chart-tooltip" class="chart-tooltip hidden"></div>
+          </div>
+
+          <div id="dist-legend" class="chart-legend"></div>
+        </div>
+
         <div class="list-meta-row">
           <span id="results-count">Showing representatives</span>
           <span>Click any representative to inspect all filings &amp; wealth trajectory</span>
