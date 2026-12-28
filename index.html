@@ -45,6 +45,7 @@
     <nav class="main-nav" aria-label="Primary navigation">
       <div class="nav-tabs">
         <button id="tab-directory" type="button" class="nav-tab active">MP / MLA Directory</button>
+        <button id="tab-map" type="button" class="nav-tab">India Map</button>
         <button id="tab-profile" type="button" class="nav-tab">Profile &amp; All Filings</button>
         <button id="tab-compare" type="button" class="nav-tab">
           Compare Growth <span id="compare-count-badge" class="count-pill">3</span>
@@ -293,6 +294,81 @@
           </div>
         </div>
       </section>
+
+      <!-- VIEW 4: INDIA STATE MAP -->
+      <section id="view-map" class="view-section hidden">
+        <div class="panel map-header-panel">
+          <div class="panel-header-row">
+            <div>
+              <h2 id="map-title" class="section-heading">India State-wise Net Worth Map</h2>
+              <p id="map-subtitle" class="section-sub">Hover or click any of the 36 States &amp; Union Territories to inspect Median &amp; Mean declared wealth.</p>
+            </div>
+            <div class="map-controls">
+              <div class="segmented-control" role="group" aria-label="Map color metric">
+                <button id="map-stat-median" type="button" class="seg-btn active">Color: Median</button>
+                <button id="map-stat-mean" type="button" class="seg-btn">Color: Mean</button>
+              </div>
+              <select id="map-filter-house" aria-label="Filter map by house" class="select-input compact">
+                <option value="ALL">All Houses (MP &amp; MLA)</option>
+                <option value="MP">All MPs (LS &amp; RS)</option>
+                <option value="MP_LS">MP — Lok Sabha</option>
+                <option value="MP_RS">MP — Rajya Sabha</option>
+                <option value="MLA">MLA — State Assemblies</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="map-kpi-strip" class="kpi-grid"></div>
+
+        <div class="map-layout-grid">
+          <!-- Interactive Choropleth Map -->
+          <div class="panel map-canvas-panel">
+            <div class="map-stage">
+              <div id="india-map-container"></div>
+              <div id="map-tooltip" class="chart-tooltip hidden"></div>
+            </div>
+            <div id="map-color-legend" class="map-legend-row"></div>
+            <div class="map-ut-section">
+              <span class="muted-label">Small States &amp; Union Territories (click to inspect):</span>
+              <div id="map-ut-strip" class="map-ut-chips"></div>
+            </div>
+          </div>
+
+          <!-- Selected State Spotlight + 36-State Table -->
+          <div class="map-sidebar">
+            <div id="map-selected-card" class="panel map-spotlight"></div>
+
+            <div class="panel table-panel">
+              <div class="table-header-bar">
+                <div>
+                  <h3 class="section-heading">All 36 States &amp; UTs</h3>
+                  <p class="section-sub">Median &amp; Mean per state — click any row to focus</p>
+                </div>
+                <select id="map-sort-select" aria-label="Sort states table" class="select-input compact">
+                  <option value="median_desc">Sort: Highest Median</option>
+                  <option value="mean_desc">Sort: Highest Mean</option>
+                  <option value="reps_desc">Sort: Most Reps</option>
+                  <option value="name_asc">Sort: State (A–Z)</option>
+                </select>
+              </div>
+              <div class="map-table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>State / UT</th>
+                      <th class="num">Reps</th>
+                      <th class="num">Median</th>
+                      <th class="num">Mean</th>
+                    </tr>
+                  </thead>
+                  <tbody id="map-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="site-footer">
@@ -308,6 +384,7 @@
   </div>
 
   <script src="data.js"></script>
+  <script src="india-map.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

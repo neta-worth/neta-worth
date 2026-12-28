@@ -47,6 +47,10 @@
     pageSize: 50,
     bucketSize: 50000000,
     activeBucketKey: null,
+    mapStat: 'median',
+    mapHouse: 'ALL',
+    mapSort: 'median_desc',
+    mapSelectedState: 'Maharashtra',
     filters: { search: '', house: 'ALL', state: 'ALL', party: 'ALL', trend: 'ALL', sort: 'latest_desc' }
   };
 
@@ -1286,9 +1290,350 @@
     renderAll();
   }
 
+  const MAP_RAMP = ['#dbeafe', '#93c5fd', '#3b82f6', '#1d4ed8', '#1e3a8a'];
+  const MAP_RAMP_TEXT = ['#0f172a', '#0f172a', '#ffffff', '#ffffff', '#ffffff'];
+
+  function matchesMapHouse(neta) {
+    if (state.mapHouse === 'MP') return neta.house === 'MP';
+    if (state.mapHouse === 'MP_LS') return neta.houseLabel === 'Lok Sabha';
+    if (state.mapHouse === 'MP_RS') return neta.houseLabel === 'Rajya Sabha';
+    if (state.mapHouse === 'MLA') return neta.house === 'MLA';
+    return true;
+  }
+
+  function computeStateStats() {
+    const mapSpec = window.NETAWORTH_INDIA_MAP;
+    const grouped = new Map();
+    if (mapSpec && Array.isArray(mapSpec.states)) {
+      for (const s of mapSpec.states) grouped.set(s.name, []);
+    }
+    const nationalVals = [];
+    for (const neta of data) {
+      if (!matchesMapHouse(neta)) continue;
+      const stats = computeStats(neta);
+      if (!grouped.has(neta.state)) grouped.set(neta.state, []);
+      grouped.get(neta.state).push({ neta, stats, val: stats.latestVal });
+      nationalVals.push(stats.latestVal);
+    }
+
+    const stateMap = new Map();
+    for (const [name, entries] of grouped.entries()) {
+      const count = entries.length;
+      if (count === 0) {
+        stateMap.set(name, {
+          name, count: 0, median: null, mean: null, total: 0,
+          min: null, max: null, richest: null, lsCount: 0, rsCount: 0, mlaCount: 0
+        });
+        continue;
+      }
+      entries.sort((a, b) => a.val - b.val);
+      const mid = Math.floor(count / 2);
+      const median = count % 2 ? entries[mid].val : (entries[mid - 1].val + entries[mid].val) / 2;
+      let total = 0;
+      let lsCount = 0, rsCount = 0, mlaCount = 0;
+      for (const e of entries) {
+        total += e.val;
+        if (e.neta.houseLabel === 'Lok Sabha') lsCount++;
+        else if (e.neta.houseLabel === 'Rajya Sabha') rsCount++;
+        else mlaCount++;
+      }
+      const mean = total / count;
+      stateMap.set(name, {
+        name, count, median, mean, total,
+        min: entries[0].val,
+        max: entries[count - 1].val,
+        richest: entries[count - 1],
+        lsCount, rsCount, mlaCount
+      });
+    }
+
+    nationalVals.sort((a, b) => a - b);
+    const natCount = nationalVals.length;
+    const natMedian = natCount
+      ? (natCount % 2 ? nationalVals[(natCount - 1) / 2] : (nationalVals[natCount / 2 - 1] + nationalVals[natCount / 2]) / 2)
+      : 0;
+    const natMean = natCount ? nationalVals.reduce((s, v) => s + v, 0) / natCount : 0;
+
+    return { stateMap, natCount, natMedian, natMean };
+  }
+
+  function openStateInDirectory(stateName) {
+    state.filters = {
+      search: '',
+      house: state.mapHouse,
+      state: stateName,
+      party: 'ALL',
+      trend: 'ALL',
+      sort: 'latest_desc'
+    };
+    state.activeBucketKey = null;
+    state.page = 1;
+    document.getElementById('search-input').value = '';
+    document.getElementById('filter-house').value = state.mapHouse;
+    document.getElementById('filter-state').value = stateName;
+    document.getElementById('filter-party').value = 'ALL';
+    document.getElementById('filter-trend').value = 'ALL';
+    document.getElementById('sort-select').value = 'latest_desc';
+    setView('directory');
+  }
+
+  function renderIndiaMap() {
+    const mapSpec = window.NETAWORTH_INDIA_MAP;
+    const metricLabel = state.metric === 'net' ? 'Net Worth' : 'Gross Assets';
+    const statField = state.mapStat === 'mean' ? 'mean' : 'median';
+    const statLabel = statField === 'mean' ? 'Mean' : 'Median';
+
+    document.getElementById('map-title').textContent = `India State-wise ${metricLabel} Map`;
+    document.getElementById('map-subtitle').textContent =
+      `Shaded by state ${statLabel} ${metricLabel} (log scale). Hover or click any of the 36 States & Union Territories to inspect both Median & Mean.`;
+    document.getElementById('map-stat-median').classList.toggle('active', statField === 'median');
+    document.getElementById('map-stat-mean').classList.toggle('active', statField === 'mean');
+    document.getElementById('map-filter-house').value = state.mapHouse;
+    document.getElementById('map-sort-select').value = state.mapSort;
+
+    const { stateMap, natCount, natMedian, natMean } = computeStateStats();
+    const activeRows = [...stateMap.values()].filter(r => r.count > 0);
+
+    // KPI Strip
+    const byMedian = [...activeRows].sort((a, b) => b.median - a.median);
+    const byMean = [...activeRows].sort((a, b) => b.mean - a.mean);
+    const highMed = byMedian[0];
+    const lowMed = byMedian[byMedian.length - 1];
+    const highMean = byMean[0];
+    const kpiCards = [
+      {
+        l: `Highest State Median`,
+        v: highMed ? formatINRCompact(highMed.median) : '—',
+        s: highMed ? `${highMed.name} (${highMed.count} ${highMed.count === 1 ? 'rep' : 'reps'})` : 'No data'
+      },
+      {
+        l: `Lowest State Median`,
+        v: lowMed ? formatINRCompact(lowMed.median) : '—',
+        s: lowMed ? `${lowMed.name} (${lowMed.count} ${lowMed.count === 1 ? 'rep' : 'reps'})` : 'No data'
+      },
+      {
+        l: `Highest State Mean`,
+        v: highMean ? formatINRCompact(highMean.mean) : '—',
+        s: highMean ? `${highMean.name} (Med: ${formatINRCompact(highMean.median)})` : 'No data'
+      },
+      {
+        l: `All-India Median / Mean`,
+        v: `${formatINRCompact(natMedian)}`,
+        s: `Mean: ${formatINRCompact(natMean)} · ${natCount.toLocaleString('en-IN')} reps`
+      }
+    ];
+    document.getElementById('map-kpi-strip').innerHTML = kpiCards.map(c => `
+      <div class="kpi-card">
+        <div class="kpi-label">${c.l}</div>
+        <div class="kpi-value tabular-nums">${c.v}</div>
+        <div class="kpi-sub">${escapeHtml(c.s)}</div>
+      </div>
+    `).join('');
+
+    // Log-scaled perceptual color mapping for the chosen stat (median or mean)
+    const activeVals = activeRows.map(r => Math.max(0, r[statField]));
+    const minVal = activeVals.length ? Math.min(...activeVals) : 0;
+    const maxVal = activeVals.length ? Math.max(...activeVals) : 1e7;
+    const minLog = Math.log1p(minVal / 1e7);
+    const maxLog = Math.max(minLog + 0.05, Math.log1p(maxVal / 1e7));
+
+    function getStep(row) {
+      if (!row || row.count === 0) return -1;
+      const t = (Math.log1p(Math.max(0, row[statField]) / 1e7) - minLog) / (maxLog - minLog);
+      return Math.min(MAP_RAMP.length - 1, Math.max(0, Math.floor(t * MAP_RAMP.length * 0.9999)));
+    }
+
+    if (!stateMap.has(state.mapSelectedState) && activeRows.length) {
+      state.mapSelectedState = activeRows[0].name;
+    }
+
+    const mapContainer = document.getElementById('india-map-container');
+    const tooltip = document.getElementById('map-tooltip');
+    tooltip.classList.add('hidden');
+
+    if (mapSpec && Array.isArray(mapSpec.states)) {
+      const pathsSvg = mapSpec.states.map(s => {
+        const row = stateMap.get(s.name);
+        const step = getStep(row);
+        const fill = step >= 0 ? MAP_RAMP[step] : 'var(--surface-subtle)';
+        const isSel = s.name === state.mapSelectedState;
+        const label = row && row.count > 0
+          ? `${s.name}: Median ${formatINRCompact(row.median)}, Mean ${formatINRCompact(row.mean)}`
+          : `${s.name}: 0 matching reps`;
+        return `<path class="india-state-path${isSel ? ' selected' : ''}" data-state="${escapeHtml(s.name)}" d="${s.d}" fill="${fill}" tabindex="0" role="button" aria-label="${escapeHtml(label)}" />`;
+      }).join('');
+
+      const labelsSvg = mapSpec.states.filter(s => !s.small).map(s => {
+        const row = stateMap.get(s.name);
+        const step = getStep(row);
+        const textFill = step >= 0 ? MAP_RAMP_TEXT[step] : 'var(--muted)';
+        return `<text class="india-state-label" x="${s.cx}" y="${s.cy}" fill="${textFill}">${escapeHtml(s.abbr)}</text>`;
+      }).join('');
+
+      mapContainer.innerHTML = `<svg viewBox="${mapSpec.viewBox}" class="india-map-svg" role="img" aria-label="Interactive India Map of State-wise ${escapeHtml(metricLabel)}">${pathsSvg}${labelsSvg}</svg>`;
+
+      // Small States & Union Territories clickable chips
+      const utChipsHtml = mapSpec.states.filter(s => s.small).map(s => {
+        const row = stateMap.get(s.name);
+        const step = getStep(row);
+        const swatch = step >= 0 ? MAP_RAMP[step] : 'var(--border)';
+        const isSel = s.name === state.mapSelectedState;
+        const valText = row && row.count > 0 ? formatINRCompact(row[statField]) : '—';
+        const shortName = s.name === 'Dadra & Nagar Haveli and Daman & Diu'
+          ? 'DNH & DD'
+          : (s.name === 'Andaman & Nicobar Islands' ? 'Andaman & Nicobar' : s.name);
+        return `<button type="button" class="map-ut-chip${isSel ? ' selected' : ''}" data-state-chip="${escapeHtml(s.name)}">
+          <span class="dot" style="background:${swatch}"></span>
+          <span>${escapeHtml(shortName)}</span>
+          <span class="muted tabular-nums">${valText}</span>
+        </button>`;
+      }).join('');
+      document.getElementById('map-ut-strip').innerHTML = utChipsHtml;
+    }
+
+    // Color scale legend
+    const rampSpans = MAP_RAMP.map(c => `<span style="background:${c}"></span>`).join('');
+    document.getElementById('map-color-legend').innerHTML = `
+      <div class="map-ramp">
+        <span class="tabular-nums">${formatINRCompact(minVal)}</span>
+        <div class="map-ramp-bar" aria-hidden="true">${rampSpans}</div>
+        <span class="tabular-nums">${formatINRCompact(maxVal)}</span>
+      </div>
+      <span>Shaded by <strong>${statLabel} ${metricLabel}</strong> (log scale)</span>`;
+
+    // Selected State Spotlight Card
+    const sel = stateMap.get(state.mapSelectedState) || activeRows[0];
+    const spotlightEl = document.getElementById('map-selected-card');
+    if (sel) {
+      const breakdownParts = [];
+      if (sel.lsCount) breakdownParts.push(`${sel.lsCount} Lok Sabha`);
+      if (sel.rsCount) breakdownParts.push(`${sel.rsCount} Rajya Sabha`);
+      if (sel.mlaCount) breakdownParts.push(`${sel.mlaCount} MLAs`);
+      const breakdown = breakdownParts.length ? breakdownParts.join(' · ') : 'No matching reps in this house filter';
+      const skewRatio = (sel.count > 0 && sel.median > 0) ? (sel.mean / sel.median).toFixed(1) + '×' : '—';
+      const richestHtml = sel.richest
+        ? `<button type="button" class="link-btn" data-open-richest="${escapeHtml(sel.richest.neta.id)}">${escapeHtml(sel.richest.neta.name)} (${formatINRCompact(sel.richest.val)})</button>`
+        : '<span class="muted">—</span>';
+
+      spotlightEl.innerHTML = `
+        <div class="map-spotlight-head">
+          <div>
+            <h3 class="map-spotlight-title">${escapeHtml(sel.name)}</h3>
+            <div class="rep-meta">${sel.count.toLocaleString('en-IN')} ${sel.count === 1 ? 'representative' : 'representatives'} · ${breakdown}</div>
+          </div>
+          ${sel.count > 0 ? `<button type="button" class="btn-primary" id="btn-map-open-state">View Reps →</button>` : ''}
+        </div>
+        <div class="map-stat-pair">
+          <div class="map-stat-box${statField === 'median' ? ' accent' : ''}">
+            <div class="kpi-label">Median ${metricLabel}</div>
+            <div class="map-stat-value tabular-nums">${sel.count > 0 ? formatINRCompact(sel.median) : '—'}</div>
+            <div class="kpi-sub">Typical rep (50th percentile)</div>
+          </div>
+          <div class="map-stat-box${statField === 'mean' ? ' accent' : ''}">
+            <div class="kpi-label">Mean ${metricLabel}</div>
+            <div class="map-stat-value tabular-nums">${sel.count > 0 ? formatINRCompact(sel.mean) : '—'}</div>
+            <div class="kpi-sub">Mean/Median: ${skewRatio} · Sum: ${sel.count > 0 ? formatINRCompact(sel.total) : '—'}</div>
+          </div>
+        </div>
+        <div class="map-spotlight-foot">
+          <div><span class="muted">Highest declared: </span>${richestHtml}</div>
+          <span class="muted tabular-nums">Range: ${sel.count > 0 ? `${formatINRCompact(sel.min)} – ${formatINRCompact(sel.max)}` : '—'}</span>
+        </div>`;
+
+      const openStateBtn = document.getElementById('btn-map-open-state');
+      if (openStateBtn) openStateBtn.addEventListener('click', () => openStateInDirectory(sel.name));
+      const richestBtn = spotlightEl.querySelector('[data-open-richest]');
+      if (richestBtn) richestBtn.addEventListener('click', () => openProfile(richestBtn.getAttribute('data-open-richest')));
+    }
+
+    // All 36 States & UTs Table
+    const tableRows = [...stateMap.values()].sort((a, b) => {
+      if (state.mapSort === 'name_asc') return a.name.localeCompare(b.name);
+      if (state.mapSort === 'reps_desc') return (b.count - a.count) || a.name.localeCompare(b.name);
+      if (state.mapSort === 'mean_desc') return (b.mean ?? -1e18) - (a.mean ?? -1e18);
+      return (b.median ?? -1e18) - (a.median ?? -1e18);
+    });
+
+    document.getElementById('map-table-body').innerHTML = tableRows.map(r => {
+      const isSel = r.name === state.mapSelectedState;
+      const step = getStep(r);
+      const swatch = step >= 0 ? MAP_RAMP[step] : 'var(--border)';
+      return `
+        <tr class="clickable${isSel ? ' map-row-active' : ''}" data-state-row="${escapeHtml(r.name)}">
+          <td>
+            <span class="dot" style="background:${swatch};margin-right:7px;vertical-align:middle"></span>
+            <strong>${escapeHtml(r.name)}</strong>
+          </td>
+          <td class="num tabular-nums muted">${r.count.toLocaleString('en-IN')}</td>
+          <td class="num tabular-nums ${statField === 'median' ? 'rep-name' : ''}">${r.count > 0 ? formatINRCompact(r.median) : '—'}</td>
+          <td class="num tabular-nums ${statField === 'mean' ? 'rep-name' : ''}">${r.count > 0 ? formatINRCompact(r.mean) : '—'}</td>
+        </tr>`;
+    }).join('');
+
+    // Wire interactive hover tooltips & click selection
+    const showStateTip = (stateName, evt) => {
+      const r = stateMap.get(stateName);
+      if (!r) return;
+      if (r.count === 0) {
+        tooltip.innerHTML = `<div><strong>${escapeHtml(r.name)}</strong></div><div class="muted">0 representatives in this house filter</div>`;
+      } else {
+        tooltip.innerHTML = `
+          <div><strong>${escapeHtml(r.name)}</strong> <span class="muted">(${r.count} ${r.count === 1 ? 'rep' : 'reps'})</span></div>
+          <div class="tip-row"><span class="muted">Median ${metricLabel}</span><strong class="tabular-nums">${formatINRCompact(r.median)}</strong></div>
+          <div class="tip-row"><span class="muted">Mean ${metricLabel}</span><strong class="tabular-nums">${formatINRCompact(r.mean)}</strong></div>
+          <div class="tip-row"><span class="muted">Combined</span><span class="tabular-nums">${formatINRCompact(r.total)}</span></div>
+          ${r.richest ? `<div class="tip-divider muted">Top: ${escapeHtml(r.richest.neta.name)} (${formatINRCompact(r.richest.val)})</div>` : ''}`;
+      }
+      tooltip.classList.remove('hidden');
+      const stageRect = mapContainer.getBoundingClientRect();
+      if (evt && evt.clientX && stageRect.width > 0) {
+        const relX = evt.clientX - stageRect.left;
+        const relY = evt.clientY - stageRect.top;
+        const leftPx = Math.min(Math.max(8, relX + 14), Math.max(8, stageRect.width - 230));
+        const topPx = Math.min(Math.max(8, relY - 16), Math.max(8, stageRect.height - 140));
+        tooltip.style.left = `${leftPx}px`;
+        tooltip.style.top = `${topPx}px`;
+      } else {
+        tooltip.style.left = '12px';
+        tooltip.style.top = '12px';
+      }
+    };
+
+    const selectState = (stateName) => {
+      state.mapSelectedState = stateName;
+      renderIndiaMap();
+    };
+
+    mapContainer.querySelectorAll('[data-state]').forEach(el => {
+      const name = el.getAttribute('data-state');
+      el.addEventListener('mouseenter', e => showStateTip(name, e));
+      el.addEventListener('mousemove', e => showStateTip(name, e));
+      el.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+      el.addEventListener('click', () => selectState(name));
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectState(name);
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-state-chip]').forEach(el => {
+      const name = el.getAttribute('data-state-chip');
+      el.addEventListener('mouseenter', () => showStateTip(name, null));
+      el.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+      el.addEventListener('click', () => selectState(name));
+    });
+
+    document.querySelectorAll('[data-state-row]').forEach(el => {
+      const name = el.getAttribute('data-state-row');
+      el.addEventListener('click', () => selectState(name));
+    });
+  }
+
   function setView(view) {
     state.view = view;
-    ['directory', 'profile', 'compare'].forEach(v => {
+    ['directory', 'map', 'profile', 'compare'].forEach(v => {
       document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
       document.getElementById(`tab-${v}`).classList.toggle('active', v === view);
     });
@@ -1301,14 +1646,20 @@
     document.getElementById('metric-gross').classList.toggle('active', state.metric === 'gross');
     document.getElementById('compare-count-badge').textContent = state.compareIds.length;
     if (state.view === 'directory') renderDirectory();
+    if (state.view === 'map') renderIndiaMap();
     if (state.view === 'profile') renderProfile();
     if (state.view === 'compare') renderCompare();
   }
 
   // Bindings
   document.getElementById('tab-directory').addEventListener('click', () => setView('directory'));
+  document.getElementById('tab-map').addEventListener('click', () => setView('map'));
   document.getElementById('tab-profile').addEventListener('click', () => setView('profile'));
   document.getElementById('tab-compare').addEventListener('click', () => setView('compare'));
+  document.getElementById('map-stat-median').addEventListener('click', () => { state.mapStat = 'median'; renderIndiaMap(); });
+  document.getElementById('map-stat-mean').addEventListener('click', () => { state.mapStat = 'mean'; renderIndiaMap(); });
+  document.getElementById('map-filter-house').addEventListener('change', e => { state.mapHouse = e.target.value; renderIndiaMap(); });
+  document.getElementById('map-sort-select').addEventListener('change', e => { state.mapSort = e.target.value; renderIndiaMap(); });
   document.getElementById('btn-back-directory').addEventListener('click', () => setView('directory'));
   document.getElementById('metric-net').addEventListener('click', () => { state.metric = 'net'; state.activeBucketKey = null; state.page = 1; renderAll(); });
   document.getElementById('metric-gross').addEventListener('click', () => { state.metric = 'gross'; state.activeBucketKey = null; state.page = 1; renderAll(); });
